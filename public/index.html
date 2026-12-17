@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Empório Barbe — Barbearia, Marketplace e Cursos</title>
+    <meta name="description" content="Agende seu corte, assine um pacote com prioridade na fila, compre produtos e faça cursos de barbeiro. Tudo via PIX.">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <style>
+        /* ============================================================
+           EMPÓRIO BARBE — Home (branco · preto · dourado)
+           Layout: topo / carrossel / fila / agendar corte / assinar pacote / nav
+           Autocontido: funciona no servidor e abrindo o arquivo direto
+           ============================================================ */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --ouro: #c9992e;
+            --ouro-claro: #e9cf8f;
+            --ouro-escuro: #a87b1f;
+            --grad-ouro: linear-gradient(135deg, #ecd27c 0%, #d2a52c 52%, #b98b1d 100%);
+            --ink: #131210;
+            --texto: #171511;
+            --texto-suave: #6f6a61;
+            --borda: #e8e4dc;
+            --card: #ffffff;
+            --faixa: #f7f5f0;
+            --verde: #1e9e5a;
+        }
+
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #ffffff;
+            color: var(--texto);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            /* espaço da barra de navegação inferior */
+            padding-bottom: calc(86px + env(safe-area-inset-bottom));
+        }
+        img { max-width: 100%; display: block; }
+        a { color: inherit; text-decoration: none; }
+        button { font-family: inherit; }
+
+        .container { width: min(100% - 1.6rem, 1060px); margin-inline: auto; min-width: 0; }
+
+        /* ================= TOPO ================= */
+        .topo {
+            position: sticky; top: 0; z-index: 300;
+            background: rgba(255, 255, 255, .92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--borda);
+        }
+        .topo-inner {
+            width: min(100% - 1.6rem, 1060px);
+            margin-inline: auto;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 1rem; padding: .65rem 0;
+        }
+        .marca { display: flex; align-items: center; gap: .6rem; cursor: pointer; }
+        .marca:active { transform: scale(.98); }
+        .logo-icone {
+            width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+            background: var(--grad-ouro);
+            display: grid; place-items: center;
+            box-shadow: 0 6px 18px rgba(201, 153, 46, .35);
+        }
+        .logo-icone svg { width: 22px; height: 22px; }
+        .marca .nome { font-weight: 800; font-size: 1.18rem; letter-spacing: -.02em; color: var(--ink); line-height: 1.1; }
+        .marca .nome .ouro {
+            background: var(--grad-ouro);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .marca .sub { display: block; font-size: .62rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--texto-suave); }
+
+        .btn-entrar {
+            display: inline-flex; align-items: center; gap: .5rem;
+            background: var(--grad-ouro); color: #241a08;
+            padding: .62rem 1.5rem; border-radius: 999px;
+            font-weight: 800; font-size: .95rem; white-space: nowrap;
+            box-shadow: 0 4px 14px rgba(201, 153, 46, .3);
+            transition: transform .2s, box-shadow .2s;
+        }
+        .btn-entrar:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(201, 153, 46, .42); }
+        .btn-entrar:active { transform: scale(.97); }
+        .btn-entrar svg { width: 16px; height: 16px; }
+
+        /* ================= CARROSSEL (foto inteira, sem corte) =================
+           Cada slide tem um fundo desfocado + a foto completa centralizada.
+           Nada da foto é cortado. */
+        .carrossel-wrap { padding-top: 1rem; }
+        .carrossel {
+            position: relative; overflow: hidden;
+            border-radius: 26px; background: var(--ink);
+            aspect-ratio: 4 / 3;
+            max-height: 540px; width: 100%;
+            box-shadow: 0 18px 44px rgba(19, 18, 16, .18);
+        }
+        @media (min-width: 720px) { .carrossel { aspect-ratio: 16 / 9; } }
+        .slide { position: absolute; inset: 0; opacity: 0; transition: opacity .55s ease; pointer-events: none; }
+        .slide.ativo { opacity: 1; pointer-events: auto; }
+        .slide .fundo {
+            position: absolute; inset: -30px;
+            background-size: cover; background-position: center;
+            filter: blur(22px) saturate(1.15) brightness(.85);
+        }
+        .slide .foto {
+            position: absolute; inset: 0;
+            width: 100%; height: 100%;
+            object-fit: contain;      /* <-- foto INTEIRA, sem cortar */
+        }
+        .carrossel-seta {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 42px; height: 42px; border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, .5);
+            background: rgba(19, 18, 16, .45); color: #fff;
+            display: grid; place-items: center; cursor: pointer;
+            opacity: 0; transition: opacity .25s, background .25s; z-index: 5;
+        }
+        .carrossel:hover .carrossel-seta { opacity: 1; }
+        .carrossel-seta:hover { background: rgba(19, 18, 16, .75); }
+        .carrossel-seta.esq { left: 14px; }
+        .carrossel-seta.dir { right: 14px; }
+        .carrossel-seta svg { width: 18px; height: 18px; }
+        .carrossel-pontos {
+            position: absolute; bottom: 14px; left: 0; right: 0;
+            display: flex; justify-content: center; gap: .5rem; z-index: 5;
+        }
+        .ponto {
+            width: 8px; height: 8px; border-radius: 999px;
+            background: rgba(255, 255, 255, .45); border: none; cursor: pointer;
+            padding: 0; transition: .25s;
+        }
+        .ponto.ativo { background: var(--ouro-claro); width: 22px; }
+
+        /* ================= FILA DE CORTE ================= */
+        .fila-card {
+            margin-top: 1.1rem;
+            background: var(--ink); color: #f5f2ea;
+            border-radius: 26px; padding: 1.25rem 1.4rem;
+            position: relative; overflow: hidden;
+        }
+        .fila-card::after {
+            content: ""; position: absolute; inset: 0; pointer-events: none;
+            background: radial-gradient(ellipse 55% 90% at 90% 0%, rgba(201, 153, 46, .2), transparent 60%);
+        }
+        .fila-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; position: relative; }
+        .fila-topo h2 { font-size: 1.08rem; color: #fff; display: flex; align-items: center; gap: .55rem; }
+        .dot-live {
+            width: 9px; height: 9px; border-radius: 50%; background: #35d07f; flex-shrink: 0;
+            box-shadow: 0 0 0 0 rgba(53, 208, 127, .55); animation: ping 1.8s infinite;
+        }
+        @keyframes ping { 70% { box-shadow: 0 0 0 9px rgba(53, 208, 127, 0); } 100% { box-shadow: 0 0 0 0 rgba(53, 208, 127, 0); } }
+        .fila-badge {
+            font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+            color: var(--ouro-claro); border: 1px solid rgba(201, 153, 46, .5);
+            padding: .22rem .7rem; border-radius: 999px;
+        }
+        .fila-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; position: relative; }
+        .fila-stat {
+            background: rgba(255, 255, 255, .05); border: 1px solid #322e26;
+            border-radius: 18px; padding: .9rem 1rem; text-align: center;
+        }
+        .fila-stat .rotulo { font-size: .74rem; color: rgba(245, 242, 234, .6); display: flex; align-items: center; justify-content: center; gap: .4rem; }
+        .fila-stat .rotulo svg { width: 13px; height: 13px; color: var(--ouro-claro); }
+        .fila-stat .valor { font-size: clamp(1.7rem, 8vw, 2.3rem); font-weight: 800; color: var(--ouro-claro); line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+        .fila-stat .nota { font-size: .7rem; color: rgba(245, 242, 234, .5); }
+        .fila-acao { text-align: center; margin-top: 1rem; position: relative; }
+        .fila-acao a {
+            display: inline-flex; align-items: center; gap: .5rem;
+            color: var(--ouro-claro); font-weight: 700; font-size: .92rem;
+        }
+        .fila-acao a:hover { text-decoration: underline; }
+        .fila-acao svg { width: 14px; height: 14px; }
+
+        /* ================= SEÇÕES COM SCROLL LATERAL ================= */
+        .secao { margin-top: 2rem; }
+        .secao-cab { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+        .secao-cab .kicker {
+            display: inline-block; font-size: .7rem; font-weight: 800;
+            letter-spacing: .16em; text-transform: uppercase; color: var(--ouro-escuro); margin-bottom: .25rem;
+        }
+        .secao-cab h2 { font-size: clamp(1.35rem, 5vw, 1.75rem); letter-spacing: -.02em; }
+        .secao-cab .ver-tudo {
+            flex-shrink: 0; font-size: .88rem; font-weight: 700; color: var(--ouro-escuro);
+            display: inline-flex; align-items: center; gap: .3rem;
+        }
+        .secao-cab .ver-tudo:hover { text-decoration: underline; }
+        .secao-cab .ver-tudo svg { width: 13px; height: 13px; }
+
+        .rolagem {
+            display: flex; gap: .9rem;
+            overflow-x: auto; scroll-snap-type: x mandatory;
+            padding: 4px 2px 14px;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .rolagem::-webkit-scrollbar { display: none; }
+        .rolagem-mask { position: relative; }
+        .rolagem-mask::after {
+            content: ""; position: absolute; top: 0; right: 0; bottom: 14px; width: 34px;
+            background: linear-gradient(90deg, transparent, #fff); pointer-events: none;
+        }
+
+        /* ---- cartão de corte (agendar corte) ---- */
+        .corte-card {
+            scroll-snap-align: start; flex: 0 0 auto; width: 205px;
+            background: var(--card); border: 1px solid var(--borda); border-radius: 24px;
+            padding: 1.1rem 1.05rem; display: flex; flex-direction: column; gap: .4rem;
+            transition: transform .22s, border-color .22s, box-shadow .22s;
+        }
+        .corte-card:hover { transform: translateY(-4px); border-color: rgba(201, 153, 46, .55); box-shadow: 0 12px 30px rgba(24, 18, 6, .1); }
+        .corte-ic {
+            width: 44px; height: 44px; border-radius: 14px;
+            background: rgba(201, 153, 46, .13); border: 1px solid rgba(201, 153, 46, .35);
+            display: grid; place-items: center; margin-bottom: .35rem;
+        }
+        .corte-ic svg { width: 21px; height: 21px; color: var(--ouro-escuro); }
+        .corte-card h3 { font-size: 1.02rem; line-height: 1.25; }
+        .corte-card .desc { font-size: .78rem; color: var(--texto-suave); flex: 1; }
+        .corte-card .linha { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; margin-top: .15rem; }
+        .corte-preco { font-size: 1.28rem; font-weight: 800; letter-spacing: -.02em; }
+        .corte-preco .cent {
+            font-size: .78rem; font-weight: 800; color: var(--texto-suave); letter-spacing: 0;
+        }
+        .corte-tempo {
+            font-size: .72rem; font-weight: 700; color: var(--texto-suave);
+            background: #f4f1ea; border: 1px solid var(--borda);
+            padding: .18rem .55rem; border-radius: 999px; white-space: nowrap;
+        }
+        .corte-btn {
+            margin-top: .55rem; text-align: center;
+            background: var(--grad-ouro); color: #241a08;
+            border-radius: 999px; padding: .52rem .9rem;
+            font-weight: 800; font-size: .88rem;
+            transition: transform .18s, box-shadow .18s;
+        }
+        .corte-card:hover .corte-btn { box-shadow: 0 6px 16px rgba(201, 153, 46, .35); }
+        .corte-btn:active { transform: scale(.97); }
+
+        /* ---- cartão de pacote (assinar pacote) ---- */
+        .secao-pacotes { background: var(--faixa); padding: 1.9rem 0 2rem; margin-top: 2.4rem; }
+        .secao-pacotes .rolagem-mask::after { background: linear-gradient(90deg, transparent, var(--faixa)); }
+        .pacote-card {
+            scroll-snap-align: start; flex: 0 0 auto; width: 225px; position: relative;
+            background: var(--ink); color: #f5f2ea; border-radius: 26px;
+            padding: 1.35rem 1.2rem 1.2rem; display: flex; flex-direction: column;
+            border: 1px solid #322e26; overflow: hidden; transition: transform .22s, border-color .22s;
+        }
+        .pacote-card:hover { transform: translateY(-4px); border-color: rgba(201, 153, 46, .65); }
+        .pacote-card.destaque { border-color: var(--ouro); background: linear-gradient(180deg, rgba(201, 153, 46, .14), rgba(201, 153, 46, .03)), var(--ink); }
+        .pacote-selo {
+            position: absolute; top: 12px; right: -34px; transform: rotate(38deg);
+            background: var(--grad-ouro); color: #241a08;
+            font-size: .6rem; font-weight: 800; letter-spacing: .08em;
+            padding: .22rem 2.6rem; text-transform: uppercase;
+        }
+        .pacote-card h3 { color: #fff; font-size: 1.12rem; margin-top: .4rem; }
+        .pacote-card .desc { font-size: .78rem; color: rgba(245, 242, 234, .62); margin: .3rem 0 .8rem; flex: 1; }
+        .pacote-preco { display: flex; align-items: baseline; gap: .3rem; }
+        .pacote-preco .valor { font-size: 1.9rem; font-weight: 800; color: var(--ouro-claro); letter-spacing: -.02em; }
+        .pacote-preco .mes { font-size: .8rem; color: rgba(245, 242, 234, .55); font-weight: 600; }
+        .pacote-lista { list-style: none; margin: .8rem 0 1rem; display: grid; gap: .38rem; }
+        .pacote-lista li { display: flex; align-items: center; gap: .45rem; font-size: .8rem; color: rgba(245, 242, 234, .85); }
+        .pacote-lista svg { width: 13px; height: 13px; color: var(--ouro-claro); flex-shrink: 0; }
+        .pacote-btn {
+            text-align: center; border-radius: 999px; padding: .58rem .9rem;
+            font-weight: 800; font-size: .9rem; border: 1.5px solid rgba(201, 153, 46, .65);
+            color: var(--ouro-claro); transition: .2s;
+        }
+        .pacote-btn:hover { background: rgba(201, 153, 46, .16); }
+        .pacote-card.destaque .pacote-btn { background: var(--grad-ouro); color: #241a08; border-color: transparent; box-shadow: 0 6px 18px rgba(201, 153, 46, .35); }
+        .pacote-btn:active { transform: scale(.97); }
+        .pacote-nota { text-align: center; font-size: .78rem; color: var(--texto-suave); margin-top: .9rem; }
+
+        /* ================= NAVEGAÇÃO INFERIOR ================= */
+        .nav-baixo {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 400;
+            background: rgba(255, 255, 255, .95);
+            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid var(--borda);
+            padding: .45rem 0 calc(.5rem + env(safe-area-inset-bottom));
+        }
+        .nav-baixo-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; max-width: 560px; margin: 0 auto; padding: 0 1rem; }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: .22rem;
+            font-size: .68rem; font-weight: 700; color: var(--texto-suave);
+            padding: .35rem .5rem; border-radius: 14px; transition: color .2s;
+            min-width: 0;
+        }
+        .nav-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .nav-item svg { width: 22px; height: 22px; }
+        .nav-item:hover { color: var(--ouro-escuro); }
+        .nav-fab {
+            width: 60px; height: 60px; border-radius: 50%;
+            background: var(--grad-ouro); color: #241a08;
+            display: grid; place-items: center;
+            margin-top: -26px;
+            box-shadow: 0 10px 26px rgba(201, 153, 46, .45), 0 0 0 6px #fff;
+            border: none; cursor: pointer;
+            transition: transform .2s;
+        }
+        .nav-fab:hover { transform: translateY(-3px); }
+        .nav-fab:active { transform: scale(.95); }
+        .nav-fab svg { width: 26px; height: 26px; }
+        .nav-fab-rotulo { text-align: center; font-size: .68rem; font-weight: 800; color: var(--ink); margin-top: .18rem; }
+
+        /* ================= RODAPÉ ================= */
+        .rodape {
+            text-align: center; padding: 1.6rem 1rem .4rem;
+            color: var(--texto-suave); font-size: .78rem;
+        }
+        .rodape .divisor {
+            width: 46px; height: 3px; border-radius: 99px;
+            background: var(--grad-ouro); margin: 0 auto .8rem;
+        }
+
+        @media (max-width: 480px) {
+            .corte-card { width: 185px; }
+            .pacote-card { width: 215px; }
+        }
+        @media (min-width: 720px) {
+            .corte-card { width: 235px; }
+            .pacote-card { width: 265px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= TOPO: LOGO E NOME · ENTRAR ================= -->
+    <header class="topo">
+        <div class="topo-inner">
+            <div class="marca" onclick="location.href='/'" aria-label="Empório Barbe — início">
+                <span class="logo-icone">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#241a08" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></svg>
+                </span>
+                <span class="nome">Empório <span class="ouro">Barbe</span><span class="sub">barbearia</span></span>
+            </div>
+            <a class="btn-entrar" href="/cliente" id="btnEntrarTopo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                <span id="rotuloEntrar">Entrar</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ================= CARROSSEL (fotos inteiras, sem corte) ================= -->
+    <section class="carrossel-wrap">
+        <div class="container">
+            <div class="carrossel" id="carrossel" aria-label="Fotos da barbearia">
+                <div class="slide ativo">
+                    <div class="fundo" style="background-image:url('/fotos/c3.jpg')"></div>
+                    <img class="foto" src="/fotos/c3.jpg" alt="Corte em andamento" draggable="false" onerror="fotoFalhou(this)">
+                </div>
+                <div class="slide">
+                    <div class="fundo" style="background-image:url('/fotos/c2.jpg')"></div>
+                    <img class="foto" src="/fotos/c2.jpg" alt="Salão de corte" loading="lazy" draggable="false" onerror="fotoFalhou(this)">
+                </div>
+                <div class="slide">
+                    <div class="fundo" style="background-image:url('/fotos/c4.jpg')"></div>
+                    <img class="foto" src="/fotos/c4.jpg" alt="Barba sendo feita" loading="lazy" draggable="false" onerror="fotoFalhou(this)">
+                </div>
+                <div class="slide">
+                    <div class="fundo" style="background-image:url('/fotos/c5.jpg')"></div>
+                    <img class="foto" src="/fotos/c5.jpg" alt="Barbeiro ao trabalho" loading="lazy" draggable="false" onerror="fotoFalhou(this)">
+                </div>
+                <div class="slide">
+                    <div class="fundo" style="background-image:url('/fotos/c1.jpg')"></div>
+                    <img class="foto" src="/fotos/c1.jpg" alt="Interior da barbearia" loading="lazy" draggable="false" onerror="fotoFalhou(this)">
+                </div>
+
+                <button class="carrossel-seta esq" onclick="mudarSlide(-1)" aria-label="Foto anterior">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <button class="carrossel-seta dir" onclick="mudarSlide(1)" aria-label="Próxima foto">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+                <div class="carrossel-pontos" id="carrosselPontos"></div>
+            </div>
+
+            <!-- FILA DE CORTE: contagem regressiva + pessoas -->
+            <div class="fila-card">
+                <div class="fila-topo">
+                    <h2><span class="dot-live"></span> Fila de corte</h2>
+                    <span class="fila-badge">tempo real</span>
+                </div>
+                <div class="fila-stats">
+                    <div class="fila-stat">
+                        <div class="rotulo">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            Pessoas na fila
+                        </div>
+                        <div class="valor" id="filaPessoas">0</div>
+                        <div class="nota" id="filaPessoasNota">aguardando agora</div>
+                    </div>
+                    <div class="fila-stat">
+                        <div class="rotulo">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.22 5.22a10 10 0 0 0 0 13.56"/><path d="M18.78 18.78a10 10 0 0 0 0-13.56"/><circle cx="12" cy="12" r="3"/></svg>
+                            Contagem regressiva
+                        </div>
+                        <div class="valor" id="filaContagem">--:--</div>
+                        <div class="nota" id="filaContagemNota">até o próximo corte</div>
+                    </div>
+                </div>
+                <div class="fila-acao">
+                    <a href="/cliente">
+                        Entrar na fila agora
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= AGENDAR CORTE · preços e tipos (scroll lateral) ================= -->
+    <section class="secao">
+        <div class="container">
+            <div class="secao-cab">
+                <div>
+                    <span class="kicker">Barbearia</span>
+                    <h2>Agendar corte</h2>
+                </div>
+                <a class="ver-tudo" href="/cliente">
+                    Ver agenda
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+            </div>
+            <div class="rolagem-mask">
+                <div class="rolagem" id="rolagemCortes">
+                    <div class="corte-card"><div class="corte-ic" style="height:118px"></div></div>
+                    <div class="corte-card"><div class="corte-ic" style="height:118px"></div></div>
+                    <div class="corte-card"><div class="corte-ic" style="height:118px"></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= ASSINAR PACOTE · pacotes e preços (scroll lateral) ================= -->
+    <section class="secao-pacotes">
+        <div class="container">
+            <div class="secao-cab">
+                <div>
+                    <span class="kicker">Assinatura</span>
+                    <h2>Assinar pacote</h2>
+                </div>
+            </div>
+            <div class="rolagem-mask">
+                <div class="rolagem" id="rolagemPacotes">
+                    <div class="pacote-card" style="min-height:270px"></div>
+                    <div class="pacote-card" style="min-height:270px"></div>
+                    <div class="pacote-card" style="min-height:270px"></div>
+                </div>
+            </div>
+            <div class="pacote-nota">Pague o mês via PIX · corte descontado do pacote · cancele quando quiser</div>
+        </div>
+    </section>
+
+    <!-- ================= RODAPÉ ================= -->
+    <footer class="rodape">
+        <div class="divisor"></div>
+        © <span id="anoAtual">2025</span> <span id="nomeFooter">Empório Barbe</span> · Barbearia · Marketplace · Cursos
+    </footer>
+
+    <!-- ================= NAVEGAÇÃO INFERIOR ================= -->
+    <nav class="nav-baixo" aria-label="Navegação principal">
+        <div class="nav-baixo-inner">
+            <a class="nav-item" href="/cursos">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M22 10v6"/></svg>
+                <span>Curso de barbeiro</span>
+            </a>
+            <div style="display:flex;flex-direction:column;align-items:center">
+                <a class="nav-fab" href="/cliente" aria-label="Agendar corte">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></svg>
+                </a>
+                <div class="nav-fab-rotulo">Agendar</div>
+            </div>
+            <a class="nav-item" href="/mercado">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                <span>Comprar produtos</span>
+            </a>
+        </div>
+    </nav>
+
+    <script>
+        /* ================= DADOS ================= */
+        const BARBEARIA_ID = 1;
+
+        /* Fallbacks: garantem que a home fica completa mesmo sem servidor */
+        const CORTES_PADRAO = [
+            { nome: 'Corte de Cabelo', descricao: 'Corte completo com tesoura e máquina', preco: 45.00, duracao: 30 },
+            { nome: 'Barba', descricao: 'Barba completa com navalha', preco: 35.00, duracao: 25 },
+            { nome: 'Corte + Barba', descricao: 'Pacote completo de beleza', preco: 70.00, duracao: 50 },
+            { nome: 'Sobrancelha', descricao: 'Design de sobrancelhas', preco: 20.00, duracao: 15 },
+            { nome: 'Hidratação', descricao: 'Hidratação capilar profunda', preco: 30.00, duracao: 20 }
+        ];
+        const PACOTES_PADRAO = [
+            { nome: 'Avulso', descricao: 'Corte único sem compromisso', preco: 45.00, cortes_por_mes: 1, prioridade: false },
+            { nome: 'Mensal', descricao: '1 corte por semana com prioridade', preco: 89.90, cortes_por_mes: 4, prioridade: true },
+            { nome: 'Familiar', descricao: 'Até 4 pessoas, cortes ilimitados', preco: 159.90, cortes_por_mes: 12, prioridade: true },
+            { nome: 'Premium', descricao: 'Cortes ilimitados + prioridade máxima', preco: 199.90, cortes_por_mes: 0, prioridade: true }
+        ];
+
+        const ICONE_TESOURA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></svg>';
+        const ICONE_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+        const ICONE_RAIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+
+        function esc(t) {
+            return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        /* se uma foto não carregar, mostra um fundo dourado elegante em vez de ícone quebrado */
+        function fotoFalhou(img) {
+            img.style.display = 'none';
+            const slide = img.parentElement;
+            slide.style.background = 'linear-gradient(135deg, #ecd27c 0%, #c9992e 55%, #131210 100%)';
+            slide.innerHTML += '<span style="position:absolute;inset:0;display:grid;place-items:center;font-size:3rem">💈</span>';
+        }
+        function real(v) {
+            return 'R$ ' + Number(v).toFixed(2).replace('.', ',');
+        }
+        async function api(url) {
+            const r = await fetch(url);
+            if (!r.ok) throw new Error(r.status);
+            const j = await r.json();
+            if (j && j.error) throw new Error(j.error);
+            return j;
+        }
+
+        /* ================= CARROSSEL ================= */
+        const slides = document.querySelectorAll('#carrossel .slide');
+        const pontosBox = document.getElementById('carrosselPontos');
+        let slideAtual = 0;
+        let timerSlide = null;
+
+        slides.forEach((_, i) => {
+            const b = document.createElement('button');
+            b.className = 'ponto' + (i === 0 ? ' ativo' : '');
+            b.setAttribute('aria-label', 'Foto ' + (i + 1));
+            b.onclick = () => irSlide(i);
+            pontosBox.appendChild(b);
+        });
+        const pontos = pontosBox.querySelectorAll('.ponto');
+
+        function irSlide(i) {
+            slideAtual = (i + slides.length) % slides.length;
+            slides.forEach((s, k) => s.classList.toggle('ativo', k === slideAtual));
+            pontos.forEach((p, k) => p.classList.toggle('ativo', k === slideAtual));
+            reiniciarTimer();
+        }
+        function mudarSlide(d) { irSlide(slideAtual + d); }
+        function reiniciarTimer() {
+            clearInterval(timerSlide);
+            timerSlide = setInterval(() => irSlide(slideAtual + 1), 4500);
+        }
+        reiniciarTimer();
+
+        /* arrastar no celular */
+        let toqueX = null;
+        const carrossel = document.getElementById('carrossel');
+        carrossel.addEventListener('touchstart', e => { toqueX = e.touches[0].clientX; }, { passive: true });
+        carrossel.addEventListener('touchend', e => {
+            if (toqueX === null) return;
+            const dx = e.changedTouches[0].clientX - toqueX;
+            if (Math.abs(dx) > 40) mudarSlide(dx < 0 ? 1 : -1);
+            toqueX = null;
+        }, { passive: true });
+        carrossel.addEventListener('mouseenter', () => clearInterval(timerSlide));
+        carrossel.addEventListener('mouseleave', reiniciarTimer);
+
+        /* ================= FILA DE CORTE ================= */
+        let fila = { pessoas: 0, tempoMedio: 25 };
+        let restanteSeg = 25 * 60;
+        let timerContagem = null;
+
+        async function carregarFila() {
+            try {
+                const d = await api('/api/fila/' + BARBEARIA_ID + '/detalhes');
+                fila.pessoas = d.totalFila || 0;
+                fila.tempoMedio = d.tempoMedio || 25;
+            } catch (e) {
+                /* offline: mantém valores padrão */
+            }
+            document.getElementById('filaPessoas').textContent = fila.pessoas;
+            document.getElementById('filaPessoasNota').textContent =
+                fila.pessoas === 0 ? 'fila livre agora' : (fila.pessoas === 1 ? 'pessoa aguardando' : 'aguardando agora');
+            restanteSeg = Math.max(fila.tempoMedio, 1) * 60;
+            document.getElementById('filaContagemNota').textContent =
+                fila.pessoas === 0 ? 'até a próxima senha' : 'espera média';
+        }
+
+        function ticarContagem() {
+            restanteSeg--;
+            if (restanteSeg < 0) restanteSeg = Math.max(fila.tempoMedio, 1) * 60;
+            const m = String(Math.floor(restanteSeg / 60)).padStart(2, '0');
+            const s = String(restanteSeg % 60).padStart(2, '0');
+            const el = document.getElementById('filaContagem');
+            if (el) el.textContent = m + ':' + s;
+        }
+
+        /* ================= CORTES (preços e tipos) ================= */
+        function cartaoCorte(c) {
+            const nome = esc(c.nome);
+            const dur = c.duracao || 30;
+            const partes = real(c.preco).split(',');
+            return `
+            <a class="corte-card" href="/cliente#agendar">
+                <div class="corte-ic">${ICONE_TESOURA}</div>
+                <h3>${nome}</h3>
+                <div class="desc">${esc(c.descricao || '')}</div>
+                <div class="linha">
+                    <span class="corte-preco">${partes[0]}<span class="cent">,${partes[1]}</span></span>
+                    <span class="corte-tempo">${dur} min</span>
+                </div>
+                <span class="corte-btn">Agendar</span>
+            </a>`;
+        }
+
+        async function carregarCortes() {
+            const box = document.getElementById('rolagemCortes');
+            let lista = CORTES_PADRAO;
+            try {
+                const d = await api('/api/servicos/' + BARBEARIA_ID);
+                if (Array.isArray(d) && d.length) lista = d;
+            } catch (e) { /* mantém padrão */ }
+            box.innerHTML = lista.map(cartaoCorte).join('');
+        }
+
+        /* ================= PACOTES (planos) ================= */
+        function cartaoPacote(p, destaque) {
+            const cortes = p.cortes_por_mes > 1 ? p.cortes_por_mes + ' cortes por mês'
+                : (p.cortes_por_mes === 1 ? '1 corte por mês' : 'Cortes ilimitados');
+            return `
+            <a class="pacote-card${destaque ? ' destaque' : ''}" href="/cliente#pacotes">
+                ${destaque ? '<span class="pacote-selo">Procurado</span>' : ''}
+                <h3>${esc(p.nome)}</h3>
+                <div class="desc">${esc(p.descricao || '')}</div>
+                <div class="pacote-preco">
+                    <span class="valor">${real(p.preco)}</span>
+                    <span class="mes">/mês</span>
+                </div>
+                <ul class="pacote-lista">
+                    <li>${ICONE_CHECK} ${cortes}</li>
+                    ${p.prioridade ? `<li>${ICONE_RAIO} Prioridade na fila</li>` : ''}
+                    <li>${ICONE_CHECK} Sem fidelidade</li>
+                </ul>
+                <span class="pacote-btn">Assinar ${esc(p.nome)}</span>
+            </a>`;
+        }
+
+        async function carregarPacotes() {
+            const box = document.getElementById('rolagemPacotes');
+            let lista = PACOTES_PADRAO;
+            try {
+                const d = await api('/api/planos/' + BARBEARIA_ID);
+                const ativos = (Array.isArray(d) ? d : []).filter(p => p.ativo);
+                if (ativos.length) lista = ativos;
+            } catch (e) { /* mantém padrão */ }
+            const maisCaro = lista.reduce((a, p) => Math.max(a, p.prioridade ? p.preco : -1), -1);
+            box.innerHTML = lista.map(p => cartaoPacote(p, p.prioridade && p.preco === maisCaro)).join('');
+        }
+
+        /* ================= CONFIG E SESSÃO ================= */
+        async function carregarConfig() {
+            try {
+                const cfg = await api('/api/config/public');
+                if (cfg.barbearia_nome) {
+                    document.title = cfg.barbearia_nome + ' — Barbearia, Marketplace e Cursos';
+                    document.getElementById('nomeFooter').textContent = cfg.barbearia_nome;
+                }
+            } catch (e) { /* mantém padrão */ }
+        }
+
+        function aplicarSessao() {
+            try {
+                const c = JSON.parse(localStorage.getItem('clienteEmporio'));
+                if (c && c.nome) {
+                    // logado → fica na home do cliente; só sai quando deslogar
+                    window.location.replace('/cliente');
+                    return;
+                }
+            } catch (e) { /* segue como visitante */ }
+        }
+
+        /* ================= INICIO ================= */
+        document.getElementById('anoAtual').textContent = new Date().getFullYear();
+        aplicarSessao();
+        carregarConfig();
+        carregarFila();
+        carregarCortes();
+        carregarPacotes();
+        setInterval(carregarFila, 15000);
+        timerContagem = setInterval(ticarContagem, 1000);
+        ticarContagem();
+
+        /* PWA — só registra quando servido por http(s) */
+        (function () {
+            if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+                window.addEventListener('load', function () {
+                    navigator.serviceWorker.register('/sw.js').catch(function () {});
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

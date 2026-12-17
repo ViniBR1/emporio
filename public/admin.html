@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empório Barbe - Painel Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        :root {
+            --primary: #c9992e;
+            --primary-dark: #a87b1f;
+            --on-gold: #241a08;
+            --dark: #f4f3f0;
+            --ink: #131210;
+            --card: #ffffff;
+            --border: #e6e2da;
+            --text: #171511;
+            --text-muted: #6f6a61;
+            --success: #1e9e5a;
+            --danger: #d64533;
+            --warning: #c98a0b;
+            --info: #2f7fd0;
+        }
+        body {
+            background: var(--dark);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+            min-width: 0;
+        }
+
+        .navbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 1.5rem;
+            background: var(--card);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+            position: sticky;
+            top: 0.5rem;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #c9992e, #a87b1f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+        .nav-links {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            transition: 0.3s;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary-dark);
+            background: rgba(201, 153, 46, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ecd27c 0%, #d2a52c 52%, #b98b1d 100%);
+            border: none;
+            color: var(--on-gold);
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .btn:hover {
+            transform: scale(1.04);
+            box-shadow: 0 6px 18px rgba(201, 153, 46, 0.35);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary-dark);
+        }
+        .btn-outline:hover {
+            background: var(--primary);
+            color: var(--on-gold);
+        }
+        .btn-sm {
+            padding: 0.3rem 0.8rem;
+            font-size: 0.8rem;
+        }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-info { background: var(--info); color: white; }
+        .btn-block { width: 100%; justify-content: center; }
+
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 1.2rem;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+            margin-bottom: 1rem;
+        }
+        .card:hover {
+            border-color: rgba(201, 153, 46, 0.45);
+            box-shadow: 0 6px 20px rgba(24, 18, 6, 0.07);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .card-header h3 {
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1rem;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .form-group { margin-bottom: 0.8rem; }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.5rem 0.8rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--dark);
+            color: var(--text);
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(245, 176, 65, 0.2);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.6rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .badge-primary { background: var(--primary); color: var(--on-gold); }
+        .badge-success { background: var(--success); color: white; }
+        .badge-danger { background: var(--danger); color: white; }
+        .badge-warning { background: var(--warning); color: white; }
+        .badge-info { background: var(--info); color: white; }
+        .badge-muted { background: #f1efe9; color: var(--text-muted); }
+
+        .status {
+            display: inline-block;
+            padding: 0.15rem 0.6rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .status.confirmed, .status.pago, .status.ativa { background: #e2f6ea; color: #157a44; }
+        .status.aguardando, .status.pendente, .status.waiting { background: #fbf3d9; color: #96690a; }
+        .status.done { background: #e4effb; color: #2f6aa8; }
+        .status.canceled, .status.cancelada, .status.cancelado, .status.atrasado { background: #fbe7e4; color: #b03a2e; }
+
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        th {
+            text-align: left;
+            padding: 0.5rem 0.3rem;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        td {
+            padding: 0.55rem 0.4rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            overflow-wrap: break-word;
+        }
+        tr:hover td { background: rgba(201, 153, 46, 0.05); }
+        td .btn-sm { margin: 0.1rem; }
+        .table-wrap::-webkit-scrollbar { height: 8px; }
+        .table-wrap::-webkit-scrollbar-thumb { background: #d9d3c7; border-radius: 8px; }
+        .table-wrap::-webkit-scrollbar-track { background: transparent; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(19, 18, 16, 0.55);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 20px;
+            max-width: 560px;
+            width: 92%;
+            border: 1px solid var(--border);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-content h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--card);
+            padding: 0.8rem 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--primary);
+            z-index: 2000;
+            display: none;
+            max-width: 400px;
+            font-size: 0.9rem;
+        }
+        .toast.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        .stat-item {
+            background: var(--card);
+            padding: 0.9rem;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .stat-item .numero {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .stat-item .label {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+        .stat-item.alerta .numero { color: var(--warning); }
+        .stat-item.assinaturas .numero { color: var(--success); }
+
+        .fila-container {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 0.5rem;
+        }
+        .fila-item {
+            text-align: center;
+            padding: 0.8rem 1.5rem;
+            background: var(--dark);
+            border-radius: 12px;
+            min-width: 130px;
+            border: 1px solid var(--border);
+            flex: 1;
+        }
+        .fila-item .numero {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .fila-item .contador {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .cliente-fila {
+            background: var(--dark);
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            border-left: 3px solid var(--border);
+        }
+        .cliente-fila.prioridade {
+            border-left-color: var(--primary);
+            background: #fdf6e4;
+        }
+        .cliente-fila .posicao {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.2rem;
+            min-width: 2.2rem;
+        }
+        .cliente-fila .tempo {
+            color: var(--warning);
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .linha-lista {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.45rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.88rem;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+        }
+
+        .busca-linha {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .busca-linha input, .busca-linha select {
+            flex: 1;
+            min-width: 140px;
+            padding: 0.5rem 0.8rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--dark);
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .pix-box { text-align: center; }
+        .pix-box img {
+            width: 230px;
+            height: 230px;
+            border-radius: 16px;
+            background: white;
+            padding: 10px;
+            margin: 0.8rem auto;
+        }
+        .pix-codigo {
+            width: 100%;
+            background: var(--dark);
+            border: 1px dashed var(--primary);
+            color: var(--text-muted);
+            border-radius: 10px;
+            padding: 0.6rem;
+            font-size: 0.7rem;
+            font-family: monospace;
+            word-break: break-all;
+            resize: none;
+            height: 80px;
+        }
+
+        .dica {
+            background: #eef5fc;
+            border: 1px solid var(--info);
+            color: #356ca9;
+            padding: 0.7rem 1rem;
+            border-radius: 12px;
+            font-size: 0.82rem;
+            margin-bottom: 0.8rem;
+        }
+
+        #telaLogin {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: var(--dark);
+        }
+        #telaLogin .card {
+            max-width: 400px;
+            width: 100%;
+            padding: 2rem;
+        }
+        #telaLogin .card h2 {
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .vazio {
+            text-align: center;
+            padding: 1.6rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; gap: 0.5rem; position: static; }
+            .nav-links { justify-content: center; }
+            .form-row { grid-template-columns: 1fr; }
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        /* ===== LAYOUT SIDEBAR V3 ===== */
+        .layout-admin { display: flex; gap: 1.2rem; padding: 1.2rem; max-width: 1500px; margin: 0 auto; min-height: calc(100vh - 2.4rem); }
+        .sidebar-admin {
+            width: 250px; flex-shrink: 0; position: sticky; top: 1.2rem; align-self: flex-start;
+            max-height: calc(100vh - 2.4rem); overflow-y: auto;
+            background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: .8rem;
+        }
+        .sidebar-admin .side-logo {
+            display: flex; align-items: center; gap: .6rem; padding: .7rem .8rem .9rem; cursor: pointer;
+            border-bottom: 1px solid var(--border); margin-bottom: .6rem;
+        }
+        .sidebar-admin .side-logo .ic {
+            width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #f5b041, #d48c2c);
+            display: grid; place-items: center; color: #1a1408; font-size: 1rem; flex-shrink: 0;
+        }
+        .sidebar-admin .side-logo b { font-size: .95rem; line-height: 1.2; }
+        .sidebar-admin .grupo {
+            font-size: .66rem; text-transform: uppercase; letter-spacing: .09em; color: var(--text-muted);
+            font-weight: 800; padding: .85rem .8rem .3rem;
+        }
+        .sidebar-admin a.nav-item {
+            display: flex; align-items: center; gap: .65rem; padding: .58rem .8rem; border-radius: 11px;
+            color: var(--text-muted); font-size: .88rem; font-weight: 600; cursor: pointer; transition: .2s;
+        }
+        .sidebar-admin a.nav-item:hover { color: var(--primary-dark); background: rgba(201, 153, 46, .08); }
+        .sidebar-admin a.nav-item.active {
+            color: var(--primary-dark);
+            background: rgba(201, 153, 46, .13);
+            box-shadow: inset 3px 0 0 var(--primary);
+        }
+        .sidebar-admin a.nav-item .badge { margin-left: auto; }
+        .principal-admin { flex: 1; min-width: 0; }
+        .topbar-admin {
+            display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: .75rem 1.2rem; margin-bottom: 1.2rem; position: sticky; top: 1.2rem; z-index: 50;
+        }
+        .btn-menu-admin { display: none; background: var(--card); border: 1px solid var(--border); color: var(--text); width: 40px; height: 40px; border-radius: 10px; font-size: 1rem; cursor: pointer; }
+        @media (max-width: 900px) {
+            .layout-admin { flex-direction: column; padding: .8rem; }
+            .sidebar-admin { width: 100%; position: fixed; left: 0; top: 0; bottom: 0; max-height: none; border-radius: 0; z-index: 400; transform: translateX(-105%); transition: transform .3s; padding-top: 1rem; }
+            .sidebar-admin.aberto { transform: none; }
+            .btn-menu-admin { display: grid; place-items: center; }
+            .topbar-admin { position: static; }
+        }
+        .stat-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8rem; margin-bottom: 1.2rem; }
+        .stat-strip .stat-item { margin: 0; }
+    </style>
+
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#f4f3f0">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Empório Barbe">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+</head>
+<body>
+
+    <!-- TELA DE LOGIN -->
+    <div id="telaLogin">
+        <div class="card">
+            <h2><i class="fas fa-scissors"></i> Empório Barbe - Admin</h2>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="adminLoginEmail" placeholder="seu@email.com" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="adminLoginSenha" placeholder="Sua senha" autocomplete="current-password" onkeypress="if(event.key==='Enter') loginAdmin()">
+            </div>
+            <button class="btn btn-block" onclick="loginAdmin()">
+                <i class="fas fa-sign-in-alt"></i> Entrar
+            </button>
+            <p id="adminLoginErro" style="color: var(--danger); text-align: center; margin-top: 0.5rem; display: none;"></p>
+        </div>
+    </div>
+
+    <!-- CONTEÚDO ADMIN -->
+    <div id="conteudoAdmin" style="display: none;">
+      <div class="layout-admin">
+        <aside class="sidebar-admin" id="sidebarAdmin">
+            <div class="side-logo" onclick="window.location.href='/'">
+                <span class="ic">✂</span>
+                <div><b id="barbeariaNome">Empório Barbe</b><div style="font-size:.68rem;color:var(--text-muted)">Painel administrativo</div></div>
+            </div>
+            <a class="nav-item" data-tab="dashboard" onclick="mudarTab('dashboard')"><i class="fas fa-home"></i> Dashboard</a>
+            <a class="nav-item" data-tab="fila" onclick="mudarTab('fila')"><i class="fas fa-users"></i> Fila ao vivo</a>
+            <a class="nav-item" data-tab="agendamentos" onclick="mudarTab('agendamentos')"><i class="fas fa-calendar-alt"></i> Agendamentos</a>
+            <div class="grupo">Barbearia</div>
+            <a class="nav-item" data-tab="catalogo" onclick="mudarTab('catalogo')"><i class="fas fa-cut"></i> Catálogo</a>
+            <a class="nav-item" data-tab="planos" onclick="mudarTab('planos')"><i class="fas fa-crown"></i> Planos de corte</a>
+            <a class="nav-item" data-tab="clientes" onclick="mudarTab('clientes')"><i class="fas fa-user-friends"></i> Clientes</a>
+            <a class="nav-item" data-tab="assinaturas" onclick="mudarTab('assinaturas')"><i class="fas fa-sync-alt"></i> Assinaturas</a>
+            <a class="nav-item" data-tab="pagamentos" onclick="mudarTab('pagamentos')"><i class="fas fa-qrcode"></i> Pagamentos <span id="badgePixPendentes" class="badge badge-warning" style="display:none;">0</span></a>
+            <div class="grupo">Marketplace</div>
+            <a class="nav-item" data-tab="mlojas" onclick="mudarTab('mlojas')"><i class="fas fa-store"></i> Lojas</a>
+            <a class="nav-item" data-tab="mprodutos" onclick="mudarTab('mprodutos')"><i class="fas fa-boxes"></i> Produtos</a>
+            <a class="nav-item" data-tab="mpedidos" onclick="mudarTab('mpedidos')"><i class="fas fa-shopping-cart"></i> Pedidos</a>
+            <a class="nav-item" data-tab="mplanos" onclick="mudarTab('mplanos')"><i class="fas fa-credit-card"></i> Planos de loja</a>
+            <a class="nav-item" data-tab="mmensalidades" onclick="mudarTab('mmensalidades')"><i class="fas fa-money-bill-wave"></i> Mensalidades <span id="badgeMenPend" class="badge badge-warning" style="display:none;">0</span></a>
+            <div class="grupo">Cursos</div>
+            <a class="nav-item" data-tab="acursos" onclick="mudarTab('acursos')"><i class="fas fa-graduation-cap"></i> Cursos</a>
+            <a class="nav-item" data-tab="ainscricoes" onclick="mudarTab('ainscricoes')"><i class="fas fa-user-graduate"></i> Inscrições <span id="badgeInscPend" class="badge badge-warning" style="display:none;">0</span></a>
+            <div class="grupo">Sistema</div>
+            <a class="nav-item" data-tab="config" onclick="mudarTab('config')"><i class="fas fa-cog"></i> Configurações</a>
+            <a class="nav-item" onclick="logoutAdmin()" style="color: var(--danger);"><i class="fas fa-sign-out-alt"></i> Sair</a>
+        </aside>
+        <main class="principal-admin">
+        <div class="topbar-admin">
+            <div style="display:flex;align-items:center;gap:.8rem;">
+                <button class="btn-menu-admin" onclick="document.getElementById('sidebarAdmin').classList.toggle('aberto')">☰</button>
+                <span style="color: var(--primary); font-size: .9rem; font-weight: 700;">
+                    <i class="fas fa-user-cog"></i> <span id="adminNome">Admin</span>
+                </span>
+            </div>
+            <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;">
+                <a class="btn btn-sm btn-outline" href="/" target="_blank"><i class="fas fa-external-link-alt"></i> Ver site</a>
+                <button class="btn btn-sm btn-outline" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </div>
+        </div>
+        <div class="container">
+
+            <!-- NAVBAR -->
+            
+
+            <!-- DASHBOARD -->
+            <div id="tab-dashboard" class="tab-content active">
+                <div class="stats-grid" id="statsDashboard">
+                    <div class="stat-item"><div class="numero" id="statHoje">0</div><div class="label">Agendamentos hoje</div></div>
+                    <div class="stat-item"><div class="numero" id="statFila">0</div><div class="label">Na fila agora</div></div>
+                    <div class="stat-item"><div class="numero" id="statFaturamento">R$ 0</div><div class="label">Faturamento do mês</div></div>
+                    <div class="stat-item"><div class="numero" id="statClientes">0</div><div class="label">Clientes</div></div>
+                    <div class="stat-item alerta"><div class="numero" id="statPix">0</div><div class="label">PIX a confirmar</div></div>
+                    <div class="stat-item assinaturas"><div class="numero" id="statAssinaturas">0</div><div class="label">Assinaturas ativas</div></div>
+                    <div class="stat-item"><div class="numero" id="statServicos">0</div><div class="label">Serviços ativos</div></div>
+                    <div class="stat-item"><div class="numero" id="statTotal">0</div><div class="label">Total agendamentos</div></div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3><i class="fas fa-clock"></i> Próximos da Fila</h3>
+                        <div id="proximosAgendamentos" style="max-height:300px; overflow-y:auto; margin-top:0.5rem;"></div>
+                    </div>
+                    <div class="card">
+                        <h3><i class="fas fa-tag"></i> Serviços Mais Pedidos</h3>
+                        <div id="servicosMaisPedidos" style="max-height:300px; overflow-y:auto; margin-top:0.5rem;"></div>
+                    </div>
+                    <div class="card">
+                        <h3><i class="fas fa-qrcode"></i> Últimos Pagamentos PIX</h3>
+                        <div id="ultimosPagamentos" style="max-height:300px; overflow-y:auto; margin-top:0.5rem;"></div>
+                    </div>
+                </div>
+
+                <h3 style="margin: 1.4rem 0 .6rem;"><i class="fas fa-store" style="color: var(--primary);"></i> Marketplace & Cursos</h3>
+                <div class="stats-grid" id="mktStrip" style="margin-bottom: 1.2rem;">
+                    <div class="stat-item"><div class="numero">…</div><div class="label">carregando</div></div>
+                </div>
+            </div>
+
+<!-- FILA -->
+            <div id="tab-fila" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-clock"></i> Fila de Espera - Tempo Real</h3>
+                        <div>
+                            <span class="badge badge-success"><i class="fas fa-sync fa-spin" id="filaLiveIcon"></i> atualiza a cada 15s</span>
+                            <button class="btn btn-sm btn-outline" onclick="carregarFila()"><i class="fas fa-redo"></i> Atualizar</button>
+                        </div>
+                    </div>
+                    <div class="fila-container">
+                        <div class="fila-item">
+                            <div>Na Fila</div>
+                            <div class="numero" id="filaTotalNumero">0</div>
+                            <div style="color: var(--text-muted); font-size: 0.8rem;">clientes</div>
+                        </div>
+                        <div class="fila-item" style="border-color: var(--success);">
+                            <div>Tempo Médio Real</div>
+                            <div class="contador" id="tempoMedioFila">-</div>
+                            <div style="color: var(--text-muted); font-size: 0.8rem;">minutos por corte</div>
+                        </div>
+                        <div class="fila-item" style="border-color: var(--primary);">
+                            <div>Próximo</div>
+                            <div class="contador" id="proximoCliente">-</div>
+                            <div style="color: var(--text-muted); font-size: 0.8rem;">cliente</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <h4 style="color: var(--text-muted); margin-bottom: 0.5rem;"><i class="fas fa-list"></i> Clientes na Fila (ordem de atendimento)</h4>
+                        <div id="listaFilaClientes"></div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <!-- Buscar Cliente por CPF -->
+                    <div class="card" style="border-color: var(--info);">
+                        <div class="card-header">
+                            <h3><i class="fas fa-search"></i> Buscar Cliente por CPF</h3>
+                        </div>
+                        <div class="busca-linha">
+                            <input type="text" id="buscarCpfInput" placeholder="Digite o CPF (ex: 12345678900)">
+                            <button class="btn btn-info" onclick="buscarClientePorCpf()"><i class="fas fa-search"></i></button>
+                        </div>
+                        <div id="resultadoBuscaCpf" style="margin-top: 0.5rem;"></div>
+                    </div>
+
+                    <!-- Adicionar Corte Manual -->
+                    <div class="card" style="border-color: var(--success);">
+                        <div class="card-header">
+                            <h3><i class="fas fa-plus-circle"></i> Adicionar Corte Manual</h3>
+                            <span class="badge badge-success">Cliente que não usa o site</span>
+                        </div>
+                        <div class="busca-linha">
+                            <input type="text" id="adicionarCorteCpf" placeholder="CPF do cliente">
+                            <button class="btn btn-success" onclick="adicionarCorteManual()"><i class="fas fa-plus"></i></button>
+                        </div>
+                        <div id="resultadoCorteManual" style="margin-top: 0.5rem;"></div>
+                    </div>
+
+                    <!-- Usar Corte Grátis -->
+                    <div class="card" style="border-color: var(--warning);">
+                        <div class="card-header">
+                            <h3><i class="fas fa-gift"></i> Usar Corte Grátis</h3>
+                            <span class="badge badge-warning">Cliente com cortes acumulados</span>
+                        </div>
+                        <div class="busca-linha">
+                            <input type="text" id="usarCorteGratisCpf" placeholder="CPF do cliente">
+                            <button class="btn btn-warning" onclick="usarCorteGratis()"><i class="fas fa-gift"></i></button>
+                        </div>
+                        <div id="resultadoCorteGratis" style="margin-top: 0.5rem;"></div>
+                    </div>
+
+                    <!-- Finalizar por nome -->
+                    <div class="card" style="border-color: var(--success);">
+                        <div class="card-header">
+                            <h3><i class="fas fa-check-circle"></i> Finalizar Corte por Nome</h3>
+                        </div>
+                        <div class="busca-linha">
+                            <input type="text" id="finalizarCorteInput" placeholder="Nome do cliente ou nº do agendamento">
+                            <button class="btn btn-success" onclick="finalizarCortePorNome()"><i class="fas fa-check"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AGENDAMENTOS -->
+            <div id="tab-agendamentos" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-calendar-alt"></i> Todos os Agendamentos</h3>
+                        <div class="busca-linha">
+                            <select id="filtroStatus" onchange="carregarAgendamentos()">
+                                <option value="todos">Todos os status</option>
+                                <option value="aguardando">Aguardando</option>
+                                <option value="confirmado">Confirmado</option>
+                                <option value="done">Finalizado</option>
+                                <option value="canceled">Cancelado</option>
+                            </select>
+                            <input type="date" id="filtroData" onchange="carregarAgendamentos()">
+                            <button class="btn btn-sm btn-outline" onclick="carregarAgendamentos()"><i class="fas fa-redo"></i></button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Cliente</th><th>Contato</th><th>Serviço</th><th>Data/Hora</th><th>Valor</th><th>Status</th><th>Pagamento</th><th>Ações</th></tr>
+                            </thead>
+                            <tbody id="tabelaAgendamentos">
+                                <tr><td colspan="8" class="vazio">Carregando agendamentos...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CATÁLOGO -->
+            <div id="tab-catalogo" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-cut"></i> Gerenciar Serviços</h3>
+                        <button class="btn btn-sm" onclick="abrirModalServico()"><i class="fas fa-plus"></i> Novo Serviço</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Nome</th><th>Descrição</th><th>Preço</th><th>Duração</th><th>Status</th><th>Ações</th></tr>
+                            </thead>
+                            <tbody id="tabelaServicos">
+                                <tr><td colspan="6" class="vazio">Carregando serviços...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PLANOS -->
+            <div id="tab-planos" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-crown"></i> Gerenciar Planos de Assinatura</h3>
+                        <button class="btn btn-sm" onclick="abrirModalPlano()"><i class="fas fa-plus"></i> Novo Plano</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Nome</th><th>Descrição</th><th>Mensalidade</th><th>Cortes/Mês</th><th>Prioridade</th><th>Status</th><th>Ações</th></tr>
+                            </thead>
+                            <tbody id="tabelaPlanos">
+                                <tr><td colspan="7" class="vazio">Carregando planos...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CLIENTES -->
+            <div id="tab-clientes" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-user-friends"></i> Todos os Clientes</h3>
+                        <div class="busca-linha">
+                            <input type="text" id="buscaCliente" placeholder="Buscar por nome, email, CPF ou telefone" oninput="carregarClientesDebounce()">
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Nome</th><th>Email</th><th>Telefone</th><th>CPF</th><th>Assinatura</th><th>Cortes Grátis</th><th>Pontos</th><th>Total Cortes</th><th>Ações</th></tr>
+                            </thead>
+                            <tbody id="tabelaClientes">
+                                <tr><td colspan="9" class="vazio">Carregando clientes...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ASSINATURAS -->
+            <div id="tab-assinaturas" class="tab-content">
+                <div class="dica">
+                    <i class="fas fa-info-circle"></i>
+                    As cobranças mensais são geradas automaticamente quando você abre esta aba.
+                    Você também pode clicar em <strong>Gerar cobranças do mês</strong> para gerar agora.
+                    O cliente recebe o PIX na área dele e você confirma o recebimento aqui.
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-sync-alt"></i> Assinaturas</h3>
+                        <button class="btn btn-sm btn-warning" onclick="gerarCobrancas()"><i class="fas fa-file-invoice-dollar"></i> Gerar cobranças do mês</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Cliente</th><th>Plano</th><th>Mensalidade</th><th>Status</th><th>Cortes usados (mês)</th><th>Próxima cobrança</th><th>Ações</th></tr>
+                            </thead>
+                            <tbody id="tabelaAssinaturas">
+                                <tr><td colspan="7" class="vazio">Carregando assinaturas...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-file-invoice-dollar"></i> Cobranças Mensais (PIX recorrente)</h3>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Cliente</th><th>Plano</th><th>Valor</th><th>Vencimento</th><th>Status</th><th>Ações</th></tr>
+                            </thead>
+                            <tbody id="tabelaCobrancas">
+                                <tr><td colspan="6" class="vazio">Carregando cobranças...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGAMENTOS PIX -->
+            <div id="tab-pagamentos" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-qrcode"></i> Pagamentos PIX de Serviços</h3>
+                        <div class="busca-linha">
+                            <select id="filtroPix" onchange="renderPagamentos()">
+                                <option value="todos">Todos</option>
+                                <option value="pendente">Pendentes</option>
+                                <option value="aguardando">Cliente avisou</option>
+                                <option value="pago">Confirmados</option>
+                                <option value="cancelado">Cancelados</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="dica">
+                        <i class="fas fa-lightbulb"></i>
+                        Confirme o pagamento depois de ver o valor cair na sua conta (app do banco).
+                        Quando você confirma, o agendamento do cliente é automaticamente validado.
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Data</th><th>Cliente</th><th>Referência</th><th>Valor</th><th>txid</th><th>Status</th><th>Ações</th></tr>
+                            </thead>
+                            <tbody id="tabelaPagamentos">
+                                <tr><td colspan="7" class="vazio">Carregando pagamentos...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONFIGURAÇÕES -->
+            <div id="tab-config" class="tab-content">
+                <div class="grid-2">
+                    <div class="card">
+                        <h3><i class="fas fa-qrcode"></i> PIX da Barbearia</h3>
+                        <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:0.8rem;">
+                            Configure sua chave PIX para receber pagamentos direto na sua conta, sem taxa e sem intermediário.
+                        </p>
+                        <div class="form-group">
+                            <label>Chave PIX (CPF/CNPJ, email, telefone ou aleatória)</label>
+                            <input type="text" id="cfgPixChave" placeholder="Ex: 12345678900 ou contato@sualoja.com">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nome do recebedor (máx. 25 letras)</label>
+                                <input type="text" id="cfgPixNome" placeholder="EMPORIO BARBE" maxlength="30">
+                            </div>
+                            <div class="form-group">
+                                <label>Cidade (máx. 15 letras)</label>
+                                <input type="text" id="cfgPixCidade" placeholder="SAO PAULO" maxlength="20">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Confirmação do pagamento (como funciona)</label>
+                            <div style="background:#faf8f4; border:1px solid var(--border); border-radius:12px; padding:.9rem 1rem; font-size:.82rem; line-height:1.5">
+                                <div style="font-weight:800; color:var(--success); margin-bottom:.25rem">⚡ Com Mercado Pago conectado</div>
+                                <p style="color:var(--text-muted); margin:0 0 .65rem">
+                                    O cliente paga o PIX e o <strong>banco confirma sozinho, de verdade</strong>: o sistema consulta o Mercado Pago até o pagamento ser aprovado. Ninguém precisa confirmar nada no painel.
+                                </p>
+                                <div style="font-weight:800; color:var(--warning); margin-bottom:.25rem">🏦 Só com a chave PIX (sem token)</div>
+                                <p style="color:var(--text-muted); margin:0">
+                                    O dinheiro cai direto na sua conta, sem intermediário. Como o sistema não enxerga o extrato do banco, o cliente toca em <strong>"Já paguei"</strong> e a barbearia confirma aqui no painel em 1 toque.
+                                </p>
+                            </div>
+                        </div>
+                        <button class="btn btn-block" onclick="salvarConfig()"><i class="fas fa-save"></i> Salvar Configurações</button>
+                        <button class="btn btn-block btn-outline" style="margin-top:0.5rem;" onclick="previewPix()"><i class="fas fa-eye"></i> Testar PIX (gerar exemplo)</button>
+                    </div>
+                    <div class="card">
+                        <h3><i class="fas fa-store"></i> Geral e Mercado Pago</h3>
+                        <div class="form-group">
+                            <label>Nome da barbearia (aparece no site)</label>
+                            <input type="text" id="cfgBarbeariaNome" placeholder="Empório Barbe">
+                        </div>
+                        <div class="form-group">
+                            <label>Token Mercado Pago — PIX e cartão online automáticos</label>
+                            <input type="text" id="cfgMpToken" placeholder="Cole seu token de produção aqui">
+                            <p style="color:var(--text-muted); font-size:0.78rem; margin-top:0.35rem;">
+                                <i class="fas fa-bolt" style="color:var(--primary);"></i>
+                                Com o token conectado, <strong>todo pagamento PIX é confirmado automaticamente pelo banco</strong> (sem ninguém confirmar) e o cartão online fica disponível no checkout.
+                                Sem token, funciona só com PIX direto na sua chave + cartão na maquininha.
+                            </p>
+                            <p style="color:var(--text-muted); font-size:0.75rem; margin-top:0.4rem;">
+                                Como conectar: crie uma conta gratuita no Mercado Pago → <strong>Suas integrações → Criar aplicação</strong> → copie o <strong>Access Token</strong> e cole aqui. O dinheiro cai na sua conta Mercado Pago.
+                            </p>
+                        </div>
+                        <button class="btn btn-block" onclick="salvarConfig()"><i class="fas fa-save"></i> Salvar Configurações</button>
+                    </div>
+                </div>
+                <div class="card" id="cardPixPreview" style="display:none;">
+                    <h3><i class="fas fa-eye"></i> Prévia do PIX</h3>
+                    <div class="pix-box">
+                        <img id="previewPixImg" src="" alt="QR Code PIX">
+                        <textarea class="pix-codigo" id="previewPixCodigo" readonly></textarea>
+                        <p style="color:var(--text-muted); font-size:0.8rem; margin-top:0.5rem;">
+                            Escaneie com o app do banco para conferir se a chave está certa.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODAIS -->
+            <div class="modal" id="modalServico">
+                <div class="modal-content">
+                    <h2 id="modalServicoTitulo"><i class="fas fa-cut"></i> Novo Serviço</h2>
+                    <input type="hidden" id="servicoId">
+                    <div class="form-group"><label>Nome</label><input type="text" id="servicoNome" placeholder="Ex: Corte Degradê"></div>
+                    <div class="form-group"><label>Descrição</label><input type="text" id="servicoDescricao" placeholder="Breve descrição"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Preço (R$)</label><input type="number" id="servicoPreco" step="0.01" placeholder="45.00"></div>
+                        <div class="form-group"><label>Duração (min)</label><input type="number" id="servicoDuracao" placeholder="30"></div>
+                    </div>
+                    <button class="btn btn-block" onclick="salvarServico()"><i class="fas fa-save"></i> Salvar</button>
+                    <button class="btn btn-block btn-outline" style="margin-top:0.5rem;" onclick="fecharModal('modalServico')">Cancelar</button>
+                </div>
+            </div>
+
+            <div class="modal" id="modalPlano">
+                <div class="modal-content">
+                    <h2 id="modalPlanoTitulo"><i class="fas fa-crown"></i> Novo Plano</h2>
+                    <input type="hidden" id="planoId">
+                    <div class="form-group"><label>Nome</label><input type="text" id="planoNome" placeholder="Ex: Mensal Premium"></div>
+                    <div class="form-group"><label>Descrição</label><input type="text" id="planoDescricao" placeholder="Benefícios"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Mensalidade (R$)</label><input type="number" id="planoPreco" step="0.01" placeholder="89.90"></div>
+                        <div class="form-group"><label>Cortes/Mês</label><input type="number" id="planoCortes" placeholder="4 (0=ilimitado)"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Prioridade na fila</label>
+                        <select id="planoPrioridade"><option value="true">Sim</option><option value="false">Não</option></select>
+                    </div>
+                    <button class="btn btn-block" onclick="salvarPlano()"><i class="fas fa-save"></i> Salvar</button>
+                    <button class="btn btn-block btn-outline" style="margin-top:0.5rem;" onclick="fecharModal('modalPlano')">Cancelar</button>
+                </div>
+            </div>
+
+            <div class="modal" id="modalCliente">
+                <div class="modal-content" style="max-width:640px;">
+                    <h2><i class="fas fa-user"></i> <span id="clienteModalNome">Cliente</span></h2>
+                    <div id="clienteModalInfo"></div>
+                    <h4 style="color:var(--primary); margin:1rem 0 0.5rem;"><i class="fas fa-history"></i> Últimos agendamentos</h4>
+                    <div id="clienteModalHistorico" style="max-height:220px; overflow-y:auto;"></div>
+                    <button class="btn btn-block btn-outline" style="margin-top:0.8rem;" onclick="fecharModal('modalCliente')">Fechar</button>
+                </div>
+            </div>
+
+
+            <!-- ==================== MARKETPLACE: LOJAS ==================== -->
+            <div id="tab-mlojas" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-store"></i> Lojas do marketplace</h3>
+                        <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+                            <span class="badge badge-success"><i class="fas fa-check"></i> ativa</span>
+                            <span class="badge badge-danger"><i class="fas fa-ban"></i> bloqueada</span>
+                            <button class="btn btn-sm btn-outline" onclick="carregarLojasAdmin()"><i class="fas fa-redo"></i> Atualizar</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Loja</th><th>Contato</th><th>Plano</th><th>Produtos/Cursos</th><th>PIX</th><th>Status</th><th>Ações</th></tr></thead>
+                        <tbody id="tabelaLojasAdmin"></tbody>
+                    </table></div>
+                </div>
+            </div>
+
+            <!-- ==================== MARKETPLACE: PRODUTOS ==================== -->
+            <div id="tab-mprodutos" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-boxes"></i> Produtos do marketplace</h3>
+                        <button class="btn btn-sm btn-outline" onclick="carregarProdutosAdmin()"><i class="fas fa-redo"></i> Atualizar</button>
+                    </div>
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Produto</th><th>Loja</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Status</th><th>Ação</th></tr></thead>
+                        <tbody id="tabelaProdutosAdmin"></tbody>
+                    </table></div>
+                </div>
+            </div>
+
+            <!-- ==================== MARKETPLACE: PEDIDOS ==================== -->
+            <div id="tab-mpedidos" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-shopping-cart"></i> Pedidos do marketplace</h3>
+                        <button class="btn btn-sm btn-outline" onclick="carregarPedidosAdmin()"><i class="fas fa-redo"></i> Atualizar</button>
+                    </div>
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Pedido</th><th>Loja</th><th>Cliente</th><th>Itens</th><th>Total</th><th>Status</th><th>E2E</th><th>Ações</th></tr></thead>
+                        <tbody id="tabelaPedidosAdmin"></tbody>
+                    </table></div>
+                </div>
+            </div>
+
+            <!-- ==================== MARKETPLACE: PLANOS DE LOJA ==================== -->
+            <div id="tab-mplanos" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-credit-card"></i> Planos de loja (mensalidades)</h3>
+                        <button class="btn btn-sm" onclick="abrirPlanoLojaModal()"><i class="fas fa-plus"></i> Novo plano</button>
+                    </div>
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Plano</th><th>Preço/mês</th><th>Máx. produtos</th><th>Máx. cursos</th><th>Destaque</th><th>Ativo</th><th>Ações</th></tr></thead>
+                        <tbody id="tabelaPlanosLoja"></tbody>
+                    </table></div>
+                </div>
+            </div>
+
+            <!-- ==================== MARKETPLACE: MENSALIDADES ==================== -->
+            <div id="tab-mmensalidades" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-money-bill-wave"></i> Mensalidades das lojas</h3>
+                        <button class="btn btn-sm btn-outline" onclick="carregarMensalidadesAdmin()"><i class="fas fa-redo"></i> Atualizar</button>
+                    </div>
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Loja</th><th>Plano</th><th>Valor</th><th>Status</th><th>E2E</th><th>Pago em</th><th>Ações</th></tr></thead>
+                        <tbody id="tabelaMensalidadesAdmin"></tbody>
+                    </table></div>
+                </div>
+            </div>
+
+            <!-- ==================== CURSOS: LISTA ==================== -->
+            <div id="tab-acursos" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-graduation-cap"></i> Cursos</h3>
+                        <button class="btn btn-sm" onclick="abrirCursoAdminModal()"><i class="fas fa-plus"></i> Novo curso oficial</button>
+                    </div>
+                    <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:.8rem;">
+                        Cursos <b>oficiais</b> são criados por você (o valor é fixado aqui). Cursos de <b>lojas</b> aparecem para moderação.
+                    </p>
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Curso</th><th>Tipo</th><th>Preço</th><th>Aulas</th><th>Alunos</th><th>Status</th><th>Ações</th></tr></thead>
+                        <tbody id="tabelaCursosAdmin"></tbody>
+                    </table></div>
+                </div>
+                <div id="editorCursoAdmin" style="display:none"></div>
+            </div>
+
+            <!-- ==================== CURSOS: INSCRIÇÕES ==================== -->
+            <div id="tab-ainscricoes" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-user-graduate"></i> Inscrições em cursos</h3>
+                        <button class="btn btn-sm btn-outline" onclick="carregarInscricoesAdmin()"><i class="fas fa-redo"></i> Atualizar</button>
+                    </div>
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Aluno</th><th>Curso</th><th>Origem</th><th>Valor</th><th>Status</th><th>E2E</th><th>Ações</th></tr></thead>
+                        <tbody id="tabelaInscricoesAdmin"></tbody>
+                    </table></div>
+                </div>
+            </div>
+
+            <!-- MODAIS V3 -->
+            <div class="modal" id="modalPlanoLoja"></div>
+            <div class="modal" id="modalCursoAdmin"></div>
+            <div class="modal" id="modalAulaAdmin"></div>
+
+            <!-- TOAST -->
+            <div class="toast" id="toast">
+                <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                <span id="toastMensagem">Sucesso!</span>
+            </div>
+        </div>
+        </main>
+      </div>
+    </div>
+
+    <script>
+        let adminToken = localStorage.getItem('adminToken');
+        let adminDados = JSON.parse(localStorage.getItem('adminDados') || 'null');
+        let barbeariaId = 1;
+        let intervaloFila = null;
+        let pagamentosCache = [];
+        let clientesCache = [];
+        let agendamentosCache = [];
+        let debounceBusca = null;
+
+        // ========== API COM TOKEN ==========
+        async function api(url, opcoes = {}) {
+            const headers = { 'Content-Type': 'application/json', ...(opcoes.headers || {}) };
+            if (adminToken) headers['Authorization'] = `Bearer ${adminToken}`;
+            const response = await fetch(url, { ...opcoes, headers });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || `Erro ${response.status}`);
+            return data;
+        }
+
+        // ========== LOGIN ==========
+        async function loginAdmin() {
+            const email = document.getElementById('adminLoginEmail').value;
+            const senha = document.getElementById('adminLoginSenha').value;
+
+            if (!email || !senha) {
+                mostrarToast('Preencha email e senha!', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, senha })
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    adminToken = data.token;
+                    adminDados = data.admin;
+                    localStorage.setItem('adminToken', adminToken);
+                    localStorage.setItem('adminDados', JSON.stringify(adminDados));
+                    entrarPainel();
+                } else {
+                    document.getElementById('adminLoginErro').textContent = data.error || 'Erro no login';
+                    document.getElementById('adminLoginErro').style.display = 'block';
+                }
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        function entrarPainel() {
+            document.getElementById('telaLogin').style.display = 'none';
+            document.getElementById('conteudoAdmin').style.display = 'block';
+            document.getElementById('adminNome').textContent = (adminDados && adminDados.nome) || 'Admin';
+            carregarConfigPublic();
+            carregarDashboard();
+            carregarDashboardMkt();
+            carregarFila();
+            carregarServicos();
+            carregarPlanos();
+            carregarAgendamentos();
+            carregarClientes();
+            carregarAssinaturasAdmin();
+            carregarPagamentos();
+            carregarConfig();
+            iniciarAtualizacaoFila();
+        }
+
+        function logoutAdmin() {
+            if (confirm('Deseja sair?')) {
+                localStorage.removeItem('adminToken');
+                localStorage.removeItem('adminDados');
+                localStorage.removeItem('clienteEmporio'); // sai da conta também como cliente
+                adminToken = null;
+                window.location.href = '/'; // volta pra home
+            }
+        }
+
+        async function verificarAdminLogado() {
+            if (!adminToken) return;
+            try {
+                const data = await api('/api/admin/verificar');
+                if (data.success) {
+                    adminDados = data.admin;
+                    entrarPainel();
+                } else {
+                    localStorage.removeItem('adminToken');
+                }
+            } catch (e) {
+                localStorage.removeItem('adminToken');
+            }
+        }
+
+        // ========== TABS ==========
+        function mudarTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            document.querySelectorAll('.sidebar-admin a[data-tab]').forEach(el => {
+                el.classList.toggle('active', el.dataset.tab === tab);
+            });
+            if (window.innerWidth <= 900) document.getElementById('sidebarAdmin').classList.remove('aberto');
+
+            if (tab === 'dashboard') { carregarDashboard(); carregarDashboardMkt(); }
+            if (tab === 'mlojas') carregarLojasAdmin();
+            if (tab === 'mprodutos') carregarProdutosAdmin();
+            if (tab === 'mpedidos') carregarPedidosAdmin();
+            if (tab === 'mplanos') carregarPlanosLojaAdmin();
+            if (tab === 'mmensalidades') carregarMensalidadesAdmin();
+            if (tab === 'acursos') carregarCursosAdmin();
+            if (tab === 'ainscricoes') carregarInscricoesAdmin();
+            if (tab === 'dashboard') carregarDashboard();
+            if (tab === 'fila') carregarFila();
+            if (tab === 'agendamentos') carregarAgendamentos();
+            if (tab === 'catalogo') carregarServicos();
+            if (tab === 'planos') carregarPlanos();
+            if (tab === 'clientes') carregarClientes();
+            if (tab === 'assinaturas') carregarAssinaturasAdmin();
+            if (tab === 'pagamentos') carregarPagamentos();
+            if (tab === 'config') carregarConfig();
+        }
+
+        // ========== DASHBOARD ==========
+        async function carregarDashboard() {
+            try {
+                const d = await api('/api/admin/dashboard');
+
+                document.getElementById('statHoje').textContent = d.agendamentosHoje;
+                document.getElementById('statFila').textContent = d.filaTotal;
+                document.getElementById('statFaturamento').textContent = `R$ ${d.faturamentoMes.toFixed(2)}`;
+                document.getElementById('statClientes').textContent = d.totalClientes;
+                document.getElementById('statPix').textContent = d.pixPendentes;
+                document.getElementById('statAssinaturas').textContent = d.assinaturasAtivas;
+                document.getElementById('statServicos').textContent = d.servicosAtivos;
+                document.getElementById('statTotal').textContent = d.totalAgendamentos;
+
+                const badge = document.getElementById('badgePixPendentes');
+                badge.style.display = d.pixPendentes > 0 ? 'inline-block' : 'none';
+                badge.textContent = d.pixPendentes;
+
+                const container = document.getElementById('proximosAgendamentos');
+                container.innerHTML = (d.proximos || []).length === 0
+                    ? '<p class="vazio">Nenhum cliente na fila</p>'
+                    : d.proximos.map(a => `
+                        <div class="linha-lista">
+                            <span><strong>${a.cliente_nome}</strong> - ${a.servico}</span>
+                            <span><span class="status ${a.status}">${a.status === 'confirmado' ? 'Confirmado' : 'Aguardando'}</span></span>
+                        </div>
+                    `).join('');
+
+                const container2 = document.getElementById('servicosMaisPedidos');
+                container2.innerHTML = (d.topServicos || []).length === 0
+                    ? '<p class="vazio">Nenhum serviço ainda</p>'
+                    : d.topServicos.map(s => `
+                        <div class="linha-lista">
+                            <span>${s.servico}</span>
+                            <span class="badge badge-primary">${s.qtd} pedidos</span>
+                        </div>
+                    `).join('');
+
+                const container3 = document.getElementById('ultimosPagamentos');
+                container3.innerHTML = (d.ultimosPagamentos || []).length === 0
+                    ? '<p class="vazio">Nenhum pagamento PIX ainda</p>'
+                    : d.ultimosPagamentos.map(p => `
+                        <div class="linha-lista">
+                            <span><strong>${p.cliente_nome || 'Cliente'}</strong> - ${p.agendamento_servico || 'Serviço'}</span>
+                            <span>R$ ${parseFloat(p.valor).toFixed(2)} <span class="status ${p.status}">${p.status}</span></span>
+                        </div>
+                    `).join('');
+            } catch (error) {
+                console.error('Erro no dashboard:', error);
+            }
+        }
+
+        // ========== FILA ==========
+        async function carregarFila() {
+            try {
+                const data = await api(`/api/fila/${barbeariaId}/detalhes`);
+
+                document.getElementById('filaTotalNumero').textContent = data.totalFila;
+                document.getElementById('tempoMedioFila').textContent = data.tempoMedio;
+                document.getElementById('proximoCliente').textContent = data.proximo || 'Livre';
+
+                const container = document.getElementById('listaFilaClientes');
+                if ((data.clientes || []).length === 0) {
+                    container.innerHTML = '<p class="vazio"><i class="fas fa-mug-hot" style="font-size:1.6rem; display:block; margin-bottom:0.4rem;"></i>Nenhum cliente na fila</p>';
+                } else {
+                    container.innerHTML = data.clientes.map(c => `
+                        <div class="cliente-fila ${c.prioridade ? 'prioridade' : ''}">
+                            <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+                                <span class="posicao">#${c.posicao}</span>
+                                <div>
+                                    <strong>${c.nome}</strong><br>
+                                    <span style="color:var(--text-muted); font-size:0.8rem;">${c.servico}</span>
+                                </div>
+                                ${c.prioridade ? '<span class="badge badge-warning"><i class="fas fa-star"></i> Prioridade</span>' : ''}
+                                <span class="status ${c.status}">${c.status === 'confirmado' ? 'Confirmado' : 'Aguardando'}</span>
+                            </div>
+                            <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
+                                <span class="tempo"><i class="fas fa-hourglass-half"></i> ${c.esperaMin} min esperando · atende em ~${c.tempoEstimadoMin} min</span>
+                                ${c.status === 'aguardando' ? `<button class="btn btn-sm btn-info" onclick="mudarStatus(${c.id}, 'confirmado')" title="Confirmar"><i class="fas fa-thumbs-up"></i></button>` : ''}
+                                <button class="btn btn-sm btn-success" onclick="finalizarFilaItem(${c.id})" title="Finalizar corte"><i class="fas fa-check"></i></button>
+                                <button class="btn btn-sm btn-danger" onclick="mudarStatus(${c.id}, 'canceled')" title="Cancelar"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Erro ao carregar fila:', error);
+            }
+        }
+
+        function iniciarAtualizacaoFila() {
+            if (intervaloFila) clearInterval(intervaloFila);
+            intervaloFila = setInterval(() => {
+                const ativa = document.getElementById('tab-fila').classList.contains('active');
+                if (ativa) carregarFila();
+            }, 15000);
+        }
+
+        // Finalizar corte direto pela fila
+        async function finalizarFilaItem(agendamentoId) {
+            if (!confirm('Finalizar este corte?')) return;
+            try {
+                await api(`/api/agendamentos/${agendamentoId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ status: 'done' })
+                });
+                mostrarToast('Corte finalizado!');
+                carregarFila();
+                carregarDashboard();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        // Finalizar por nome ou ID
+        async function finalizarCortePorNome() {
+            const termo = document.getElementById('finalizarCorteInput').value.trim();
+            if (!termo) return;
+
+            try {
+                const lista = await api(`/api/agendamentos/${barbeariaId}?status=todos`);
+                const alvo = lista.find(a =>
+                    String(a.id) === termo ||
+                    (a.cliente_nome || '').toLowerCase().includes(termo.toLowerCase())
+                );
+
+                if (!alvo) {
+                    mostrarToast('Nenhum agendamento encontrado com esse nome/ID', 'error');
+                    return;
+                }
+                if (alvo.status === 'done') {
+                    mostrarToast('Esse agendamento já foi finalizado', 'error');
+                    return;
+                }
+                await api(`/api/agendamentos/${alvo.id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ status: 'done' })
+                });
+                mostrarToast(`Corte de ${alvo.cliente_nome} finalizado!`);
+                document.getElementById('finalizarCorteInput').value = '';
+                carregarFila();
+                carregarDashboard();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        // Ferramentas por CPF
+        async function buscarClientePorCpf() {
+            const cpf = document.getElementById('buscarCpfInput').value.replace(/\D/g, '');
+            const div = document.getElementById('resultadoBuscaCpf');
+            if (!cpf) { div.innerHTML = '<p class="vazio">Digite um CPF</p>'; return; }
+            try {
+                const c = await api(`/api/clientes/cpf/${cpf}`);
+                div.innerHTML = `
+                    <div class="linha-lista">
+                        <span><strong>${c.nome}</strong><br>
+                        <span style="color:var(--text-muted); font-size:0.8rem;">${c.email} · ${c.telefone || 'sem telefone'}</span></span>
+                        <span>
+                            <span class="badge badge-primary">Pontos: ${c.pontos}</span>
+                            <span class="badge badge-success">Grátis: ${c.cortes_gratis}</span>
+                            <span class="badge badge-info">Total: ${c.total_cortes}</span>
+                        </span>
+                    </div>
+                `;
+            } catch (error) {
+                div.innerHTML = `<p class="vazio" style="color:var(--danger);">${error.message}</p>`;
+            }
+        }
+
+        async function adicionarCorteManual() {
+            const cpf = document.getElementById('adicionarCorteCpf').value.replace(/\D/g, '');
+            const div = document.getElementById('resultadoCorteManual');
+            if (!cpf) { div.innerHTML = '<p class="vazio">Digite um CPF</p>'; return; }
+            try {
+                const r = await api('/api/clientes/adicionar-corte', {
+                    method: 'POST',
+                    body: JSON.stringify({ cpf })
+                });
+                div.innerHTML = `
+                    <div class="linha-lista">
+                        <span><i class="fas fa-check" style="color:var(--success);"></i> Corte adicionado para <strong>${r.cliente.nome}</strong></span>
+                        <span><span class="badge badge-primary">Pontos: ${r.cliente.pontos}</span>
+                        <span class="badge badge-success">Grátis: ${r.cliente.cortes_gratis}</span></span>
+                    </div>
+                `;
+                carregarClientes();
+            } catch (error) {
+                div.innerHTML = `<p class="vazio" style="color:var(--danger);">${error.message}</p>`;
+            }
+        }
+
+        async function usarCorteGratis() {
+            const cpf = document.getElementById('usarCorteGratisCpf').value.replace(/\D/g, '');
+            const div = document.getElementById('resultadoCorteGratis');
+            if (!cpf) { div.innerHTML = '<p class="vazio">Digite um CPF</p>'; return; }
+            try {
+                const r = await api('/api/clientes/usar-corte-gratis', {
+                    method: 'POST',
+                    body: JSON.stringify({ cpf })
+                });
+                div.innerHTML = `<p class="vazio" style="color:var(--success);"><i class="fas fa-gift"></i> ${r.message} Restam ${r.cortes_gratis_restantes} cortes grátis.</p>`;
+                carregarClientes();
+            } catch (error) {
+                div.innerHTML = `<p class="vazio" style="color:var(--danger);">${error.message}</p>`;
+            }
+        }
+
+        // ========== AGENDAMENTOS ==========
+        async function carregarAgendamentos() {
+            try {
+                const status = document.getElementById('filtroStatus').value;
+                const data = document.getElementById('filtroData').value;
+                let url = `/api/agendamentos/${barbeariaId}?status=${status}`;
+                if (data) url += `&data=${data}`;
+                agendamentosCache = await api(url);
+                renderAgendamentos();
+            } catch (error) {
+                document.getElementById('tabelaAgendamentos').innerHTML =
+                    `<tr><td colspan="8" class="vazio" style="color:var(--danger);">Erro: ${error.message}</td></tr>`;
+            }
+        }
+
+        function renderAgendamentos() {
+            const tbody = document.getElementById('tabelaAgendamentos');
+            if (agendamentosCache.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="vazio">Nenhum agendamento encontrado</td></tr>';
+                return;
+            }
+
+            const formaTxt = (a) => {
+                if (a.forma_pagamento === 'pix') {
+                    const st = a.pix_status;
+                    if (st === 'pago') return '<span class="badge badge-success"><i class="fas fa-qrcode"></i> PIX pago</span>';
+                    if (st === 'aguardando') return '<span class="badge badge-warning"><i class="fas fa-qrcode"></i> PIX (avisou)</span>';
+                    return '<span class="badge badge-primary"><i class="fas fa-qrcode"></i> PIX pendente</span>';
+                }
+                if (a.forma_pagamento === 'cartao_loja') return '<span class="badge badge-info"><i class="fas fa-store"></i> Cartão na loja</span>';
+                if (a.forma_pagamento === 'cartao_online') return '<span class="badge badge-info"><i class="fas fa-globe"></i> Cartão online</span>';
+                if (a.forma_pagamento === 'plano') return '<span class="badge badge-success"><i class="fas fa-crown"></i> Pelo plano</span>';
+                return '<span class="badge badge-muted">-</span>';
+            };
+
+            const statusTxt = { aguardando: 'Aguardando', confirmado: 'Confirmado', done: 'Finalizado', canceled: 'Cancelado' };
+
+            tbody.innerHTML = agendamentosCache.map(a => `
+                <tr>
+                    <td><strong>${a.cliente_nome}</strong></td>
+                    <td style="font-size:0.78rem; color:var(--text-muted);">${a.cliente_telefone || '-'}<br>${a.cliente_cpf || ''}</td>
+                    <td>${a.servico}</td>
+                    <td style="white-space:nowrap;">${new Date(a.data_hora).toLocaleString('pt-BR')}</td>
+                    <td>R$ ${parseFloat(a.valor_pago || 0).toFixed(2)}</td>
+                    <td><span class="status ${a.status}">${statusTxt[a.status] || a.status}</span></td>
+                    <td>${formaTxt(a)}</td>
+                    <td style="white-space:nowrap;">
+                        ${a.status === 'aguardando' ? `<button class="btn btn-sm btn-info" onclick="mudarStatus(${a.id}, 'confirmado')" title="Confirmar"><i class="fas fa-thumbs-up"></i></button>` : ''}
+                        ${a.status !== 'done' && a.status !== 'canceled' ? `<button class="btn btn-sm btn-success" onclick="mudarStatus(${a.id}, 'done')" title="Finalizar"><i class="fas fa-check"></i></button>` : ''}
+                        ${a.status !== 'canceled' && a.status !== 'done' ? `<button class="btn btn-sm btn-danger" onclick="mudarStatus(${a.id}, 'canceled')" title="Cancelar"><i class="fas fa-times"></i></button>` : ''}
+                        ${a.status !== 'done' ? `<button class="btn btn-sm btn-outline" onclick="removerAgendamento(${a.id})" title="Excluir"><i class="fas fa-trash"></i></button>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function mudarStatus(id, status) {
+            try {
+                await api(`/api/agendamentos/${id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ status })
+                });
+                mostrarToast(status === 'done' ? 'Agendamento finalizado!' : status === 'confirmado' ? 'Agendamento confirmado!' : 'Agendamento cancelado!');
+                carregarAgendamentos();
+                carregarDashboard();
+                carregarFila();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        async function removerAgendamento(id) {
+            if (!confirm('Excluir definitivamente este agendamento?')) return;
+            try {
+                await api(`/api/agendamentos/${id}`, { method: 'DELETE' });
+                mostrarToast('Agendamento removido!');
+                carregarAgendamentos();
+                carregarDashboard();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        // ========== SERVIÇOS ==========
+        async function carregarServicos() {
+            try {
+                const servicos = await api(`/api/servicos/${barbeariaId}?todos=1`);
+                const tbody = document.getElementById('tabelaServicos');
+                if (servicos.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="vazio">
+                        Nenhum serviço cadastrado.
+                        <button class="btn btn-sm" onclick="abrirModalServico()" style="margin-top:0.5rem;"><i class="fas fa-plus"></i> Criar Primeiro Serviço</button>
+                    </td></tr>`;
+                } else {
+                    tbody.innerHTML = servicos.map(s => `
+                        <tr>
+                            <td><strong>${s.nome}</strong></td>
+                            <td>${s.descricao || '-'}</td>
+                            <td>R$ ${parseFloat(s.preco).toFixed(2)}</td>
+                            <td>${s.duracao || 30} min</td>
+                            <td><span class="badge ${s.ativo !== false ? 'badge-success' : 'badge-danger'}">${s.ativo !== false ? 'Ativo' : 'Inativo'}</span></td>
+                            <td style="white-space:nowrap;">
+                                <button class="btn btn-sm btn-info" onclick="editarServico(${s.id})"><i class="fas fa-edit"></i></button>
+                                <button class="btn btn-sm ${s.ativo !== false ? 'btn-warning' : 'btn-success'}" onclick="toggleServico(${s.id}, ${s.ativo === false})" title="${s.ativo !== false ? 'Desativar' : 'Ativar'}">
+                                    <i class="fas fa-${s.ativo !== false ? 'eye-slash' : 'eye'}"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deletarServico(${s.id})"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                document.getElementById('tabelaServicos').innerHTML =
+                    `<tr><td colspan="6" class="vazio" style="color:var(--danger);">Erro: ${error.message}</td></tr>`;
+            }
+        }
+
+        function abrirModalServico() {
+            document.getElementById('modalServicoTitulo').innerHTML = '<i class="fas fa-cut"></i> Novo Serviço';
+            document.getElementById('servicoId').value = '';
+            document.getElementById('servicoNome').value = '';
+            document.getElementById('servicoDescricao').value = '';
+            document.getElementById('servicoPreco').value = '';
+            document.getElementById('servicoDuracao').value = '30';
+            document.getElementById('modalServico').classList.add('active');
+        }
+
+        async function editarServico(id) {
+            try {
+                const servicos = await api(`/api/servicos/${barbeariaId}?todos=1`);
+                const servico = servicos.find(s => s.id === id);
+                if (servico) {
+                    document.getElementById('modalServicoTitulo').innerHTML = '<i class="fas fa-cut"></i> Editar Serviço';
+                    document.getElementById('servicoId').value = servico.id;
+                    document.getElementById('servicoNome').value = servico.nome;
+                    document.getElementById('servicoDescricao').value = servico.descricao || '';
+                    document.getElementById('servicoPreco').value = servico.preco;
+                    document.getElementById('servicoDuracao').value = servico.duracao || 30;
+                    document.getElementById('modalServico').classList.add('active');
+                }
+            } catch (error) {
+                mostrarToast('Erro ao carregar', 'error');
+            }
+        }
+
+        async function salvarServico() {
+            const id = document.getElementById('servicoId').value;
+            const nome = document.getElementById('servicoNome').value;
+            const descricao = document.getElementById('servicoDescricao').value;
+            const preco = parseFloat(document.getElementById('servicoPreco').value);
+            const duracao = parseInt(document.getElementById('servicoDuracao').value) || 30;
+
+            if (!nome || !preco) {
+                mostrarToast('Preencha nome e preço!', 'error');
+                return;
+            }
+
+            try {
+                // Corrige bug: agora edita de verdade quando é edição
+                if (id) {
+                    await api(`/api/servicos/${id}`, {
+                        method: 'PUT',
+                        body: JSON.stringify({ nome, descricao, preco, duracao })
+                    });
+                    mostrarToast('Serviço atualizado!');
+                } else {
+                    await api('/api/servicos', {
+                        method: 'POST',
+                        body: JSON.stringify({ barbeariaId, nome, descricao, preco, duracao })
+                    });
+                    mostrarToast('Serviço criado!');
+                }
+                fecharModal('modalServico');
+                carregarServicos();
+                carregarDashboard();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        async function toggleServico(id, ativar) {
+            try {
+                await api(`/api/servicos/${id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ ativo: ativar })
+                });
+                mostrarToast(ativar ? 'Serviço ativado!' : 'Serviço desativado!');
+                carregarServicos();
+                carregarDashboard();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        async function deletarServico(id) {
+            if (!confirm('Remover este serviço definitivamente?')) return;
+            try {
+                await api(`/api/servicos/${id}`, { method: 'DELETE' });
+                mostrarToast('Serviço removido!');
+                carregarServicos();
+                carregarDashboard();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        // ========== PLANOS ==========
+        async function carregarPlanos() {
+            try {
+                const planos = await api(`/api/planos/${barbeariaId}?todos=1`);
+                const tbody = document.getElementById('tabelaPlanos');
+                if (planos.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="vazio">
+                        Nenhum plano cadastrado.
+                        <button class="btn btn-sm" onclick="abrirModalPlano()" style="margin-top:0.5rem;"><i class="fas fa-plus"></i> Criar Primeiro Plano</button>
+                    </td></tr>`;
+                } else {
+                    tbody.innerHTML = planos.map(p => `
+                        <tr>
+                            <td><strong>${p.nome}</strong></td>
+                            <td>${p.descricao || '-'}</td>
+                            <td>R$ ${parseFloat(p.preco).toFixed(2)}</td>
+                            <td>${p.cortes_por_mes === 0 ? 'Ilimitado' : p.cortes_por_mes}</td>
+                            <td>${p.prioridade ? '<span class="badge badge-warning">Sim</span>' : '<span class="badge badge-muted">Não</span>'}</td>
+                            <td><span class="badge ${p.ativo !== false ? 'badge-success' : 'badge-danger'}">${p.ativo !== false ? 'Ativo' : 'Inativo'}</span></td>
+                            <td style="white-space:nowrap;">
+                                <button class="btn btn-sm btn-info" onclick="editarPlano(${p.id})"><i class="fas fa-edit"></i></button>
+                                <button class="btn btn-sm ${p.ativo !== false ? 'btn-warning' : 'btn-success'}" onclick="togglePlano(${p.id}, ${p.ativo === false})">
+                                    <i class="fas fa-${p.ativo !== false ? 'eye-slash' : 'eye'}"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deletarPlano(${p.id})"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                document.getElementById('tabelaPlanos').innerHTML =
+                    `<tr><td colspan="7" class="vazio" style="color:var(--danger);">Erro: ${error.message}</td></tr>`;
+            }
+        }
+
+        function abrirModalPlano() {
+            document.getElementById('modalPlanoTitulo').innerHTML = '<i class="fas fa-crown"></i> Novo Plano';
+            document.getElementById('planoId').value = '';
+            document.getElementById('planoNome').value = '';
+            document.getElementById('planoDescricao').value = '';
+            document.getElementById('planoPreco').value = '';
+            document.getElementById('planoCortes').value = '4';
+            document.getElementById('planoPrioridade').value = 'false';
+            document.getElementById('modalPlano').classList.add('active');
+        }
+
+        async function editarPlano(id) {
+            try {
+                const planos = await api(`/api/planos/${barbeariaId}?todos=1`);
+                const plano = planos.find(p => p.id === id);
+                if (plano) {
+                    document.getElementById('modalPlanoTitulo').innerHTML = '<i class="fas fa-crown"></i> Editar Plano';
+                    document.getElementById('planoId').value = plano.id;
+                    document.getElementById('planoNome').value = plano.nome;
+                    document.getElementById('planoDescricao').value = plano.descricao || '';
+                    document.getElementById('planoPreco').value = plano.preco;
+                    document.getElementById('planoCortes').value = plano.cortes_por_mes;
+                    document.getElementById('planoPrioridade').value = plano.prioridade ? 'true' : 'false';
+                    document.getElementById('modalPlano').classList.add('active');
+                }
+            } catch (error) {
+                mostrarToast('Erro ao carregar', 'error');
+            }
+        }
+
+        async function salvarPlano() {
+            const id = document.getElementById('planoId').value;
+            const nome = document.getElementById('planoNome').value;
+            const descricao = document.getElementById('planoDescricao').value;
+            const preco = parseFloat(document.getElementById('planoPreco').value);
+            const cortes_por_mes = parseInt(document.getElementById('planoCortes').value) || 0;
+            const prioridade = document.getElementById('planoPrioridade').value === 'true';
+
+            if (!nome || !preco) {
+                mostrarToast('Preencha nome e preço!', 'error');
+                return;
+            }
+
+            try {
+                if (id) {
+                    await api(`/api/planos/${id}`, {
+                        method: 'PUT',
+                        body: JSON.stringify({ nome, descricao, preco, cortes_por_mes, prioridade })
+                    });
+                    mostrarToast('Plano atualizado!');
+                } else {
+                    await api('/api/planos', {
+                        method: 'POST',
+                        body: JSON.stringify({ barbeariaId, nome, descricao, preco, cortes_por_mes, prioridade })
+                    });
+                    mostrarToast('Plano criado!');
+                }
+                fecharModal('modalPlano');
+                carregarPlanos();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        async function togglePlano(id, ativar) {
+            try {
+                await api(`/api/planos/${id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ ativo: ativar })
+                });
+                mostrarToast(ativar ? 'Plano ativado!' : 'Plano desativado!');
+                carregarPlanos();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        async function deletarPlano(id) {
+            if (!confirm('Remover este plano definitivamente?')) return;
+            try {
+                await api(`/api/planos/${id}`, { method: 'DELETE' });
+                mostrarToast('Plano removido!');
+                carregarPlanos();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        // ========== CLIENTES ==========
+        function carregarClientesDebounce() {
+            clearTimeout(debounceBusca);
+            debounceBusca = setTimeout(carregarClientes, 350);
+        }
+
+        async function carregarClientes() {
+            try {
+                const busca = document.getElementById('buscaCliente').value;
+                clientesCache = await api(`/api/clientes${busca ? `?busca=${encodeURIComponent(busca)}` : ''}`);
+                renderClientes();
+            } catch (error) {
+                document.getElementById('tabelaClientes').innerHTML =
+                    `<tr><td colspan="9" class="vazio" style="color:var(--danger);">Erro: ${error.message}</td></tr>`;
+            }
+        }
+
+        function renderClientes() {
+            const tbody = document.getElementById('tabelaClientes');
+            if (clientesCache.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="vazio">Nenhum cliente encontrado</td></tr>';
+                return;
+            }
+            const assinaturaBadge = (c) => {
+                if (c.assinatura_status === 'ativa') return `<span class="badge badge-success">${c.plano_nome || 'Ativa'}</span>`;
+                if (c.assinatura_status === 'aguardando') return '<span class="badge badge-warning">Aguardando</span>';
+                if (c.assinatura_status === 'cancelada') return '<span class="badge badge-danger">Cancelada</span>';
+                return '<span class="badge badge-muted">Nenhuma</span>';
+            };
+            tbody.innerHTML = clientesCache.map(c => `
+                <tr>
+                    <td><strong>${c.nome}</strong></td>
+                    <td style="font-size:0.78rem;">${c.email}</td>
+                    <td>${c.telefone || '-'}</td>
+                    <td>${c.cpf || '-'}</td>
+                    <td>${assinaturaBadge(c)}</td>
+                    <td>${c.cortes_gratis || 0}</td>
+                    <td>${c.pontos || 0}</td>
+                    <td>${c.total_cortes || 0}</td>
+                    <td><button class="btn btn-sm btn-info" onclick="verCliente(${c.id})"><i class="fas fa-eye"></i></button></td>
+                </tr>
+            `).join('');
+        }
+
+        async function verCliente(id) {
+            try {
+                const c = clientesCache.find(x => x.id === id) || await api(`/api/clientes/${id}`);
+                document.getElementById('clienteModalNome').textContent = c.nome;
+
+                let historico = [];
+                try {
+                    historico = await api(`/api/agendamentos/cliente/${id}`);
+                } catch (e) { /* sem histórico */ }
+
+                document.getElementById('clienteModalInfo').innerHTML = `
+                    <div class="linha-lista"><span><i class="fas fa-envelope"></i> Email</span><span>${c.email}</span></div>
+                    <div class="linha-lista"><span><i class="fas fa-phone"></i> Telefone</span><span id="cliTelefone">${c.telefone || '-'}</span></div>
+                    <div class="linha-lista"><span><i class="fas fa-id-card"></i> CPF</span><span id="cliCpf">${c.cpf || '-'}</span></div>
+                    <div class="linha-lista"><span><i class="fas fa-gift"></i> Cortes grátis</span><span>${c.cortes_gratis || 0}</span></div>
+                    <div class="linha-lista"><span><i class="fas fa-star"></i> Pontos</span><span>${c.pontos || 0}</span></div>
+                    <div class="linha-lista"><span><i class="fas fa-cut"></i> Total de cortes</span><span>${c.total_cortes || 0}</span></div>
+                    <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.8rem;">
+                        <button class="btn btn-sm btn-success" onclick="acaoCliente(${id}, 'adicionar-corte')"><i class="fas fa-plus"></i> Corte manual</button>
+                        <button class="btn btn-sm btn-warning" onclick="acaoCliente(${id}, 'usar-corte-gratis')"><i class="fas fa-gift"></i> Usar grátis</button>
+                    </div>
+                `;
+
+                const histContainer = document.getElementById('clienteModalHistorico');
+                histContainer.innerHTML = historico.length === 0
+                    ? '<p class="vazio">Nenhum agendamento</p>'
+                    : historico.slice(0, 10).map(a => `
+                        <div class="linha-lista">
+                            <span>${a.servico}</span>
+                            <span>${new Date(a.data_hora).toLocaleString('pt-BR')} <span class="status ${a.status}">${a.status}</span></span>
+                        </div>
+                    `).join('');
+
+                document.getElementById('modalCliente').classList.add('active');
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        async function acaoCliente(id, acao) {
+            try {
+                const c = clientesCache.find(x => x.id === id) || await api(`/api/clientes/${id}`);
+                const cpf = c.cpf;
+                if (!cpf) {
+                    mostrarToast('Esse cliente não tem CPF cadastrado', 'error');
+                    return;
+                }
+                await api(`/api/clientes/${acao}`, {
+                    method: 'POST',
+                    body: JSON.stringify({ cpf })
+                });
+                mostrarToast(acao === 'adicionar-corte' ? 'Corte adicionado!' : 'Corte grátis utilizado!');
+                fecharModal('modalCliente');
+                carregarClientes();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        // ========== ASSINATURAS ==========
+        async function carregarAssinaturasAdmin() {
+            try {
+                // Gera cobranças vencidas automaticamente ao abrir a aba
+                await api('/api/admin/cobrancas/gerar', { method: 'POST' }).catch(() => {});
+
+                const [assinaturas, cobrancas] = await Promise.all([
+                    api('/api/admin/assinaturas'),
+                    api('/api/admin/cobrancas')
+                ]);
+
+                const tbodyA = document.getElementById('tabelaAssinaturas');
+                if (assinaturas.length === 0) {
+                    tbodyA.innerHTML = '<tr><td colspan="7" class="vazio">Nenhuma assinatura ainda</td></tr>';
+                } else {
+                    const statusTxt = { ativa: 'Ativa', aguardando: 'Aguardando pagamento', cancelada: 'Cancelada' };
+                    tbodyA.innerHTML = assinaturas.map(s => `
+                        <tr>
+                            <td><strong>${s.cliente_nome}</strong><br><span style="color:var(--text-muted); font-size:0.75rem;">${s.cliente_telefone || s.cliente_email || ''}</span></td>
+                            <td>${s.plano_nome || '-'}</td>
+                            <td>R$ ${parseFloat(s.plano_preco || 0).toFixed(2)}</td>
+                            <td><span class="status ${s.status}">${statusTxt[s.status] || s.status}</span></td>
+                            <td>${s.cortes_usados_mes || 0}${s.cortes_por_mes ? ' de ' + s.cortes_por_mes : ' (ilimitado)'}</td>
+                            <td>${s.proxima_cobranca ? new Date(s.proxima_cobranca).toLocaleDateString('pt-BR') : '-'}</td>
+                            <td style="white-space:nowrap;">
+                                ${s.status === 'aguardando' ? `<button class="btn btn-sm btn-success" onclick="ativarAssinatura(${s.id})" title="Ativar (pago na loja)"><i class="fas fa-check"></i> Ativar</button>` : ''}
+                                ${s.status !== 'cancelada' ? `<button class="btn btn-sm btn-danger" onclick="cancelarAssinaturaAdmin(${s.id})"><i class="fas fa-times"></i></button>` : ''}
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+
+                const tbodyC = document.getElementById('tabelaCobrancas');
+                if (cobrancas.length === 0) {
+                    tbodyC.innerHTML = '<tr><td colspan="6" class="vazio">Nenhuma cobrança ainda</td></tr>';
+                } else {
+                    const cStatusTxt = { pendente: 'Pendente', pago: 'Paga', atrasado: 'Atrasada', cancelada: 'Cancelada' };
+                    tbodyC.innerHTML = cobrancas.map(c => `
+                        <tr>
+                            <td><strong>${c.cliente_nome || 'Cliente'}</strong></td>
+                            <td>${c.plano_nome || '-'}</td>
+                            <td>R$ ${parseFloat(c.valor).toFixed(2)}</td>
+                            <td>${c.vencimento ? new Date(c.vencimento).toLocaleDateString('pt-BR') : '-'}</td>
+                            <td><span class="status ${c.status}">${cStatusTxt[c.status] || c.status}</span></td>
+                            <td style="white-space:nowrap;">
+                                ${(c.status === 'pendente' || c.status === 'atrasado') ? `<button class="btn btn-sm btn-success" onclick="confirmarCobranca(${c.id})" title="Confirmar pagamento"><i class="fas fa-check"></i></button>` : ''}
+                                ${c.status !== 'pago' && c.status !== 'cancelada' ? `<button class="btn btn-sm btn-danger" onclick="cancelarCobranca(${c.id})"><i class="fas fa-times"></i></button>` : ''}
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Erro ao carregar assinaturas:', error);
+            }
+        }
+
+        async function gerarCobrancas() {
+            try {
+                const r = await api('/api/admin/cobrancas/gerar', { method: 'POST' });
+                mostrarToast(r.message || 'Cobranças geradas!');
+                carregarAssinaturasAdmin();
+                carregarDashboard();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        async function ativarAssinatura(id) {
+            if (!confirm('Ativar esta assinatura? (Use quando o cliente pagar na loja)')) return;
+            try {
+                await api(`/api/admin/assinaturas/${id}/ativar`, { method: 'POST' });
+                mostrarToast('Assinatura ativada! Próxima cobrança em 30 dias.');
+                carregarAssinaturasAdmin();
+                carregarDashboard();
+                carregarClientes();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        async function cancelarAssinaturaAdmin(id) {
+            if (!confirm('Cancelar esta assinatura?')) return;
+            try {
+                await api(`/api/admin/assinaturas/${id}/cancelar`, { method: 'POST' });
+                mostrarToast('Assinatura cancelada.');
+                carregarAssinaturasAdmin();
+                carregarDashboard();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        async function confirmarCobranca(id) {
+            try {
+                await api(`/api/admin/cobrancas/${id}/confirmar`, { method: 'POST' });
+                mostrarToast('Cobrança confirmada e assinatura renovada!');
+                carregarAssinaturasAdmin();
+                carregarDashboard();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        async function cancelarCobranca(id) {
+            if (!confirm('Cancelar esta cobrança?')) return;
+            try {
+                await api(`/api/admin/cobrancas/${id}/cancelar`, { method: 'POST' });
+                mostrarToast('Cobrança cancelada.');
+                carregarAssinaturasAdmin();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        // ========== PAGAMENTOS PIX ==========
+        async function carregarPagamentos() {
+            try {
+                pagamentosCache = await api('/api/admin/pagamentos');
+                renderPagamentos();
+            } catch (error) {
+                document.getElementById('tabelaPagamentos').innerHTML =
+                    `<tr><td colspan="7" class="vazio" style="color:var(--danger);">Erro: ${error.message}</td></tr>`;
+            }
+        }
+
+        function renderPagamentos() {
+            const filtro = document.getElementById('filtroPix').value;
+            const tbody = document.getElementById('tabelaPagamentos');
+            const lista = pagamentosCache.filter(p => filtro === 'todos' || p.status === filtro);
+
+            if (lista.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="vazio">Nenhum pagamento PIX encontrado</td></tr>';
+                return;
+            }
+
+            const statusTxt = { pendente: 'Pendente', aguardando: 'Cliente avisou', pago: 'Confirmado', cancelado: 'Cancelado' };
+
+            tbody.innerHTML = lista.map(p => `
+                <tr>
+                    <td style="white-space:nowrap;">${new Date(p.criado_em).toLocaleString('pt-BR')}</td>
+                    <td><strong>${p.cliente_nome || 'Cliente'}</strong></td>
+                    <td>${p.agendamento_servico || '-'}</td>
+                    <td style="color:var(--primary); font-weight:700;">R$ ${parseFloat(p.valor).toFixed(2)}</td>
+                    <td style="font-family:monospace; font-size:0.75rem;">${p.txid}</td>
+                    <td><span class="status ${p.status}">${statusTxt[p.status] || p.status}</span></td>
+                    <td style="white-space:nowrap;">
+                        ${(p.status === 'pendente' || p.status === 'aguardando') ? `
+                            <button class="btn btn-sm btn-success" onclick="confirmarPagamento(${p.id})" title="Confirmar recebimento"><i class="fas fa-check"></i> Confirmar</button>
+                            <button class="btn btn-sm btn-danger" onclick="cancelarPagamento(${p.id})" title="Cancelar"><i class="fas fa-times"></i></button>
+                        ` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function confirmarPagamento(id) {
+            try {
+                await api(`/api/admin/pagamentos/${id}/confirmar`, { method: 'POST' });
+                mostrarToast('Pagamento PIX confirmado!');
+                carregarPagamentos();
+                carregarDashboard();
+                carregarAgendamentos();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        async function cancelarPagamento(id) {
+            if (!confirm('Cancelar este pagamento PIX?')) return;
+            try {
+                await api(`/api/admin/pagamentos/${id}/cancelar`, { method: 'POST' });
+                mostrarToast('Pagamento cancelado.');
+                carregarPagamentos();
+                carregarDashboard();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        // ========== CONFIGURAÇÕES ==========
+        async function carregarConfigPublic() {
+            try {
+                const cfg = await fetch('/api/config/public').then(r => r.json());
+                if (cfg.barbearia) {
+                    document.getElementById('barbeariaNome').textContent = cfg.barbearia;
+                }
+            } catch (e) { /* padrão */ }
+        }
+
+        async function carregarConfig() {
+            try {
+                const cfg = await api('/api/config');
+                document.getElementById('cfgPixChave').value = cfg.pix_chave || '';
+                document.getElementById('cfgPixNome').value = cfg.pix_nome || '';
+                document.getElementById('cfgPixCidade').value = cfg.pix_cidade || '';
+                document.getElementById('cfgBarbeariaNome').value = cfg.barbearia_nome || '';
+                document.getElementById('cfgMpToken').value = '';
+                document.getElementById('cfgMpToken').placeholder = cfg.mp_configurado ? 'Configurado ✓ (deixe vazio para manter o atual)' : 'Cole seu token de produção aqui';
+            } catch (error) {
+                console.error('Erro ao carregar config:', error);
+            }
+        }
+
+        async function salvarConfig() {
+            try {
+                await api('/api/config', {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        barbearia_nome: document.getElementById('cfgBarbeariaNome').value,
+                        pix_chave: document.getElementById('cfgPixChave').value,
+                        pix_nome: document.getElementById('cfgPixNome').value,
+                        pix_cidade: document.getElementById('cfgPixCidade').value,
+                        mp_token: document.getElementById('cfgMpToken').value
+                    })
+                });
+                mostrarToast('Configurações salvas!');
+                carregarConfig();
+                carregarConfigPublic();
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        async function previewPix() {
+            try {
+                const r = await api('/api/config/pix-preview', {
+                    method: 'POST',
+                    body: JSON.stringify({ valor: 0.01 })
+                });
+                document.getElementById('previewPixImg').src = r.qrCode;
+                document.getElementById('previewPixCodigo').value = r.copiaECola;
+                document.getElementById('cardPixPreview').style.display = 'block';
+                mostrarToast('Prévia gerada! Escaneie para testar.');
+            } catch (error) {
+                mostrarToast('Erro: ' + error.message, 'error');
+            }
+        }
+
+        // ========== GERAL ==========
+        function abrirModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+        function fecharModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function mostrarToast(msg, tipo = 'success') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMensagem').textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3200);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            verificarAdminLogado();
+        });
+    
+        // ============================================================
+        // ========== V3: MARKETPLACE + CURSOS ========================
+        // ============================================================
+        const realFmt = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+        const escH = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        function dataHoraBr(iso) {
+            if (!iso) return '-';
+            return new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+        }
+        function badgeMkt(s) {
+            const mapa = {
+                pendente: '<span class="badge badge-warning">⏳ aguardando PIX</span>',
+                verificando: '<span class="badge badge-warning">🔍 verificando</span>',
+                pago: '<span class="badge badge-success">✓ pago</span>',
+                enviado: '<span class="badge" style="background:rgba(52,152,219,.15);color:#7dc4f0;border:1px solid rgba(52,152,219,.3)">→ enviado</span>',
+                entregue: '<span class="badge badge-success">✓ entregue</span>',
+                cancelado: '<span class="badge badge-danger">✕ cancelado</span>',
+                cancelada: '<span class="badge badge-danger">✕ cancelada</span>',
+                ativa: '<span class="badge badge-success">✓ ativa</span>',
+                bloqueada: '<span class="badge badge-danger">⛔ bloqueada</span>',
+                expirada: '<span class="badge badge-danger">expirada</span>'
+            };
+            return mapa[s] || `<span class="badge">${escH(s)}</span>`;
+        }
+
+        // ---------- DASHBOARD MARKETPLACE ----------
+        async function carregarDashboardMkt() {
+            try {
+                const d = await api('/api/admin/dashboard/marketplace');
+                const box = document.getElementById('mktStrip');
+                if (box) box.innerHTML = `
+                    <div class="stat-item"><div class="numero">${d.lojas.ativas}/${d.lojas.total}</div><div class="label">lojas ativas</div></div>
+                    <div class="stat-item"><div class="numero">${d.pedidos.pagos}</div><div class="label">pedidos pagos</div></div>
+                    <div class="stat-item"><div class="numero">${realFmt(d.pedidos.volume)}</div><div class="label">volume marketplace</div></div>
+                    <div class="stat-item"><div class="numero">${realFmt(d.mensalidades.total)}</div><div class="label">mensalidades recebidas</div></div>
+                    <div class="stat-item"><div class="numero">${d.cursos.total}</div><div class="label">cursos</div></div>
+                    <div class="stat-item"><div class="numero">${d.inscricoes.total}</div><div class="label">inscrições</div></div>`;
+                const bm = document.getElementById('badgeMenPend');
+                if (bm) { bm.style.display = d.mensalidades.pendentes ? '' : 'none'; bm.textContent = d.mensalidades.pendentes; }
+            } catch (e) { console.log(e.message); }
+        }
+
+        // ---------- LOJAS ----------
+        async function carregarLojasAdmin() {
+            try {
+                const lojas = await api('/api/admin/lojas');
+                document.getElementById('tabelaLojasAdmin').innerHTML = lojas.map(l => `
+                    <tr>
+                        <td><b>${escH(l.nome)}</b><div style="font-size:.72rem;color:var(--text-muted)">${escH(l.email)}</div></td>
+                        <td style="font-size:.82rem">${escH(l.whatsapp || '-')}</td>
+                        <td style="font-size:.82rem">${l.plano_nome ? `${escH(l.plano_nome)}<br><span style="font-size:.7rem;color:var(--text-muted)">até ${new Date(l.plano_fim).toLocaleDateString('pt-BR')}</span>` : '<span class="badge">sem plano</span>'}</td>
+                        <td>${l.total_produtos} prod. / ${l.total_cursos} cursos</td>
+                        <td>${l.pix_chave ? '<span class="badge badge-success">✓ PIX</span>' : '<span class="badge badge-danger">sem PIX</span>'}</td>
+                        <td>${badgeMkt(l.status)}</td>
+                        <td style="white-space:nowrap">
+                            ${l.status === 'ativa'
+                                ? `<button class="btn btn-sm btn-danger" onclick="statusLoja(${l.id},'bloqueada')">Bloquear</button>`
+                                : `<button class="btn btn-sm btn-success" onclick="statusLoja(${l.id},'ativa')">Reativar</button>`}
+                            <button class="btn btn-sm btn-outline" onclick="gerarMensalidade(${l.id})" title="Gerar cobrança de mensalidade">💰 Cobrar</button>
+                        </td>
+                    </tr>`).join('') || '<tr><td colspan="7"><div class="vazio">Nenhuma loja cadastrada ainda.</div></td></tr>';
+            } catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+        async function statusLoja(id, status) {
+            if (!confirm(status === 'bloqueada' ? 'Bloquear esta loja? Ela sai da vitrine e não consegue acessar o painel.' : 'Reativar esta loja?')) return;
+            try { await api(`/api/admin/lojas/${id}/status`, { method: 'POST', body: JSON.stringify({ status }) }); carregarLojasAdmin(); }
+            catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+
+        // ---------- PRODUTOS ----------
+        async function carregarProdutosAdmin() {
+            try {
+                const produtos = await api('/api/admin/produtos');
+                document.getElementById('tabelaProdutosAdmin').innerHTML = produtos.map(p => `
+                    <tr>
+                        <td><b>${escH(p.nome)}</b><div style="font-size:.72rem;color:var(--text-muted);max-width:240px">${escH((p.descricao||'').slice(0,70))}</div></td>
+                        <td style="font-size:.85rem">${escH(p.loja_nome)}</td>
+                        <td><span class="badge">${escH(p.categoria||'Geral')}</span></td>
+                        <td><b>${realFmt(p.preco_promocao || p.preco)}</b></td>
+                        <td>${p.estoque}</td>
+                        <td>${p.ativo ? '<span class="badge badge-success">na vitrine</span>' : '<span class="badge">oculto</span>'}</td>
+                        <td><button class="btn btn-sm btn-warning" onclick="toggleProdutoAdmin(${p.id})">${p.ativo ? 'Ocultar' : 'Publicar'}</button></td>
+                    </tr>`).join('') || '<tr><td colspan="7"><div class="vazio">Nenhum produto no marketplace.</div></td></tr>';
+            } catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+        async function toggleProdutoAdmin(id) {
+            try { await api(`/api/admin/produtos/${id}/toggle`, { method: 'POST' }); carregarProdutosAdmin(); }
+            catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+
+        // ---------- PEDIDOS ----------
+        async function carregarPedidosAdmin() {
+            try {
+                const pedidos = await api('/api/admin/pedidos');
+                document.getElementById('tabelaPedidosAdmin').innerHTML = pedidos.map(p => `
+                    <tr>
+                        <td><b>${escH(p.codigo)}</b><div style="font-size:.72rem;color:var(--text-muted)">${dataHoraBr(p.criado_em)}</div></td>
+                        <td style="font-size:.85rem">${escH(p.loja_nome)}</td>
+                        <td style="font-size:.85rem">${escH(p.cliente_nome)}<div style="font-size:.72rem;color:var(--text-muted)">${escH(p.cliente_whatsapp||'')}</div></td>
+                        <td style="font-size:.78rem">${(p.itens||[]).map(i => `${i.qtd}× ${escH(i.nome)}`).join('<br>')}</td>
+                        <td><b>${realFmt(p.total)}</b></td>
+                        <td>${badgeMkt(p.status)}</td>
+                        <td style="font-size:.68rem;font-family:monospace">${p.e2e_id ? escH(p.e2e_id) : '—'}</td>
+                        <td style="white-space:nowrap">
+                            ${['pendente','verificando'].includes(p.status) ? `<button class="btn btn-sm btn-success" onclick="confirmarPedidoAdmin(${p.id})">✓ Confirmar</button>` : ''}
+                            ${['pendente','verificando'].includes(p.status) ? `<button class="btn btn-sm btn-danger" onclick="cancelarPedidoAdmin(${p.id})">✕</button>` : ''}
+                        </td>
+                    </tr>`).join('') || '<tr><td colspan="8"><div class="vazio">Nenhum pedido ainda.</div></td></tr>';
+            } catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+        async function confirmarPedidoAdmin(id) {
+            if (!confirm('Confirmar o recebimento deste pedido (a loja será avisada)?')) return;
+            try { await api(`/api/admin/pedidos/${id}/confirmar`, { method: 'POST' }); carregarPedidosAdmin(); }
+            catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+        async function cancelarPedidoAdmin(id) {
+            if (!confirm('Cancelar este pedido?')) return;
+            try { await api(`/api/admin/pedidos/${id}/cancelar`, { method: 'POST' }); carregarPedidosAdmin(); }
+            catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+
+        // ---------- PLANOS DE LOJA ----------
+        async function carregarPlanosLojaAdmin() {
+            try {
+                const planos = await api('/api/admin/planos-loja');
+                document.getElementById('tabelaPlanosLoja').innerHTML = planos.map(p => `
+                    <tr>
+                        <td><b>${escH(p.nome)}</b><div style="font-size:.72rem;color:var(--text-muted)">${escH(p.descricao||'')}</div></td>
+                        <td><b>${realFmt(p.preco_mensal)}</b></td>
+                        <td>${p.max_produtos >= 9999 ? '∞' : p.max_produtos}</td>
+                        <td>${p.max_cursos >= 9999 ? '∞' : p.max_cursos}</td>
+                        <td>${p.destaque ? '⭐ sim' : '—'}</td>
+                        <td>${p.ativo ? '<span class="badge badge-success">ativo</span>' : '<span class="badge">inativo</span>'}</td>
+                        <td style="white-space:nowrap">
+                            <button class="btn btn-sm btn-outline" onclick='abrirPlanoLojaModal(${JSON.stringify(p)})'>✎</button>
+                            <button class="btn btn-sm btn-danger" onclick="excluirPlanoLoja(${p.id})">🗑</button>
+                        </td>
+                    </tr>`).join('') || '<tr><td colspan="7"><div class="vazio">Nenhum plano criado.</div></td></tr>';
+            } catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+        function abrirPlanoLojaModal(p) {
+            p = p || {};
+            abrirModal('modalPlanoLoja');
+            document.getElementById('modalPlanoLoja').innerHTML = `
+                <div class="modal-content">
+                    <h3>${p.id ? 'Editar plano' : 'Novo plano de loja'}</h3>
+                    <div class="form-group"><label>Nome</label><input id="plNome" value="${escH(p.nome||'')}"></div>
+                    <div class="form-group"><label>Descrição</label><input id="plDesc" value="${escH(p.descricao||'')}"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Preço mensal (R$)</label><input id="plPreco" type="number" step="0.01" value="${p.preco_mensal||''}"></div>
+                        <div class="form-group"><label>Máx. produtos</label><input id="plProd" type="number" value="${p.max_produtos||20}"></div>
+                        <div class="form-group"><label>Máx. cursos</label><input id="plCursos" type="number" value="${p.max_cursos||3}"></div>
+                    </div>
+                    <label style="display:flex;gap:.5rem;align-items:center;font-size:.9rem;margin-bottom:1rem"><input type="checkbox" id="plDestaque" ${p.destaque?'checked':''} style="width:auto"> Destaque na página de planos</label>
+                    <label style="display:flex;gap:.5rem;align-items:center;font-size:.9rem;margin-bottom:1rem"><input type="checkbox" id="plAtivo" ${p.ativo!==false?'checked':''} style="width:auto"> Plano ativo</label>
+                    <button class="btn btn-block" onclick="salvarPlanoLoja(${p.id||0})">${p.id?'Salvar':'Criar plano'}</button>
+                    <button class="btn btn-block btn-outline" style="margin-top:.5rem" onclick="fecharModal('modalPlanoLoja')">Cancelar</button>
+                </div>`;
+        }
+        async function salvarPlanoLoja(id) {
+            const corpo = {
+                nome: document.getElementById('plNome').value,
+                descricao: document.getElementById('plDesc').value,
+                preco_mensal: document.getElementById('plPreco').value,
+                max_produtos: document.getElementById('plProd').value,
+                max_cursos: document.getElementById('plCursos').value,
+                destaque: document.getElementById('plDestaque').checked,
+                ativo: document.getElementById('plAtivo').checked
+            };
+            try {
+                if (id) await api(`/api/admin/planos-loja/${id}`, { method: 'PUT', body: JSON.stringify(corpo) });
+                else await api('/api/admin/planos-loja', { method: 'POST', body: JSON.stringify(corpo) });
+                fecharModal('modalPlanoLoja');
+                carregarPlanosLojaAdmin();
+            } catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+        async function excluirPlanoLoja(id) {
+            if (!confirm('Excluir este plano? Se alguma loja o usa, ele será apenas desativado.')) return;
+            try { await api(`/api/admin/planos-loja/${id}`, { method: 'DELETE' }); carregarPlanosLojaAdmin(); }
+            catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+
+        // ---------- MENSALIDADES ----------
+        async function carregarMensalidadesAdmin() {
+            try {
+                const ms = await api('/api/admin/mensalidades');
+                const pend = ms.filter(m => ['pendente','verificando'].includes(m.status)).length;
+                const bm = document.getElementById('badgeMenPend');
+                bm.style.display = pend ? '' : 'none'; bm.textContent = pend;
+                document.getElementById('tabelaMensalidadesAdmin').innerHTML = ms.map(m => `
+                    <tr>
+                        <td><b>${escH(m.loja_nome)}</b><div style="font-size:.72rem;color:var(--text-muted)">${dataHoraBr(m.criado_em)}</div></td>
+                        <td>${escH(m.plano_nome||'-')}</td>
+                        <td><b>${realFmt(m.valor)}</b></td>
+                        <td>${badgeMkt(m.status)}</td>
+                        <td style="font-size:.68rem;font-family:monospace">${m.e2e_id ? escH(m.e2e_id) : '—'}</td>
+                        <td style="font-size:.8rem">${m.pago_em ? dataHoraBr(m.pago_em) : '—'}</td>
+                        <td style="white-space:nowrap">
+                            ${['pendente','verificando'].includes(m.status) ? `<button class="btn btn-sm btn-success" onclick="confirmarMensalidadeAdmin(${m.id})">✓ Confirmar</button>` : ''}
+                            ${['pendente','verificando'].includes(m.status) ? `<button class="btn btn-sm btn-danger" onclick="cancelarMensalidadeAdmin(${m.id})">✕</button>` : ''}
+                        </td>
+                    </tr>`).join('') || '<tr><td colspan="7"><div class="vazio">Nenhuma mensalidade gerada.</div></td></tr>';
+            } catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+        async function confirmarMensalidadeAdmin(id) {
+            if (!confirm('Confirmar o recebimento desta mensalidade? A loja fica ativa por +30 dias.')) return;
+            try { await api(`/api/admin/mensalidades/${id}/confirmar`, { method: 'POST' }); carregarMensalidadesAdmin(); }
+            catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+        async function cancelarMensalidadeAdmin(id) {
+            if (!confirm('Cancelar esta cobrança?')) return;
+            try { await api(`/api/admin/mensalidades/${id}/cancelar`, { method: 'POST' }); carregarMensalidadesAdmin(); }
+            catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+        async function gerarMensalidade(lojaId) {
+            try {
+                const r = await api('/api/admin/mensalidades/gerar', { method: 'POST', body: JSON.stringify({ loja_id: lojaId }) });
+                mostrarToast('Mensalidade gerada! A loja vê o PIX no painel dela.', 'sucesso');
+                carregarMensalidadesAdmin();
+            } catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+
+        // ---------- CURSOS (ADMIN) ----------
+        async function carregarCursosAdmin() {
+            document.getElementById('editorCursoAdmin').style.display = 'none';
+            try {
+                const cursos = await api('/api/admin/cursos');
+                document.getElementById('tabelaCursosAdmin').innerHTML = cursos.map(c => `
+                    <tr>
+                        <td><b>${escH(c.titulo)}</b><div style="font-size:.72rem;color:var(--text-muted)">${escH(c.professor||'')}</div></td>
+                        <td>${c.criador_tipo === 'admin' ? '<span class="badge badge-warning">★ oficial</span>' : `<span class="badge">${escH(c.loja_nome||'loja')}</span>`}</td>
+                        <td><b>${realFmt(c.preco)}</b></td>
+                        <td>${c.total_aulas}</td>
+                        <td>${c.total_alunos}</td>
+                        <td>${c.publicado ? '<span class="badge badge-success">publicado</span>' : '<span class="badge">rascunho</span>'}</td>
+                        <td style="white-space:nowrap">
+                            ${c.criador_tipo === 'admin' ? `<button class="btn btn-sm btn-outline" onclick="abrirEditorCursoAdmin(${c.id})">📚 Aulas</button>
+                            <button class="btn btn-sm btn-outline" onclick='abrirCursoAdminModal(${JSON.stringify(c)})'>✎</button>
+                            <button class="btn btn-sm btn-danger" onclick="excluirCursoAdmin(${c.id})">🗑</button>` : ''}
+                        </td>
+                    </tr>`).join('') || '<tr><td colspan="7"><div class="vazio">Nenhum curso criado.</div></td></tr>';
+            } catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+        function abrirCursoAdminModal(c) {
+            c = c || {};
+            abrirModal('modalCursoAdmin');
+            document.getElementById('modalCursoAdmin').innerHTML = `
+                <div class="modal-content">
+                    <h3>${c.id ? 'Editar curso oficial' : 'Novo curso oficial'}</h3>
+                    <div class="form-group"><label>Título</label><input id="caTitulo" value="${escH(c.titulo||'')}"></div>
+                    <div class="form-group"><label>Descrição</label><textarea id="caDesc" rows="3">${escH(c.descricao||'')}</textarea></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Preço (R$)</label><input id="caPreco" type="number" step="0.01" min="0" value="${c.preco ?? ''}"><div style="font-size:.75rem;color:var(--text-muted)">Você define o valor do curso</div></div>
+                        <div class="form-group"><label>Carga horária (h)</label><input id="caCh" type="number" value="${c.carga_horaria ?? 10}"></div>
+                        <div class="form-group"><label>Nível</label><select id="caNivel">${['Iniciante','Intermediário','Avançado','Completo'].map(n=>`<option ${c.nivel===n?'selected':''}>${n}</option>`).join('')}</select></div>
+                    </div>
+                    <div class="form-group"><label>Professor</label><input id="caProf" value="${escH(c.professor||'')}"></div>
+                    <div class="form-group"><label>Capa (URL)</label><input id="caCapa" value="${escH(c.capa_url||'')}"></div>
+                    <label style="display:flex;gap:.5rem;align-items:center;font-size:.9rem;margin-bottom:1rem"><input type="checkbox" id="caPub" ${c.publicado?'checked':''} style="width:auto"> Publicar na vitrine</label>
+                    <button class="btn btn-block" onclick="salvarCursoAdmin(${c.id||0})">${c.id?'Salvar':'Criar curso'}</button>
+                    <button class="btn btn-block btn-outline" style="margin-top:.5rem" onclick="fecharModal('modalCursoAdmin')">Cancelar</button>
+                </div>`;
+        }
+        async function salvarCursoAdmin(id) {
+            const corpo = {
+                titulo: document.getElementById('caTitulo').value,
+                descricao: document.getElementById('caDesc').value,
+                preco: document.getElementById('caPreco').value,
+                carga_horaria: document.getElementById('caCh').value,
+                nivel: document.getElementById('caNivel').value,
+                professor: document.getElementById('caProf').value,
+                capa_url: document.getElementById('caCapa').value,
+                publicado: document.getElementById('caPub').checked
+            };
+            try {
+                if (id) await api(`/api/admin/cursos/${id}`, { method: 'PUT', body: JSON.stringify(corpo) });
+                else await api('/api/admin/cursos', { method: 'POST', body: JSON.stringify(corpo) });
+                fecharModal('modalCursoAdmin');
+                carregarCursosAdmin();
+            } catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+        async function excluirCursoAdmin(id) {
+            if (!confirm('Excluir o curso e todas as aulas e inscrições?')) return;
+            try { await api(`/api/admin/cursos/${id}`, { method: 'DELETE' }); carregarCursosAdmin(); }
+            catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+
+        // editor de módulos/aulas do curso oficial
+        let cursoAdminAberto = null;
+        async function abrirEditorCursoAdmin(cursoId) {
+            try {
+                cursoAdminAberto = await api(`/api/admin/cursos/${cursoId}/estrutura`);
+                window.__cursoAdminId = cursoId;
+                document.querySelector('#tab-acursos .card').style.display = 'none';
+                document.getElementById('editorCursoAdmin').style.display = '';
+                desenharEditorCursoAdmin();
+            } catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+        function desenharEditorCursoAdmin() {
+            const { curso, modulos, aulas } = cursoAdminAberto;
+            const semModulo = aulas.filter(a => !a.modulo_id);
+            document.getElementById('editorCursoAdmin').innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-graduation-cap"></i> ${escH(curso.titulo)}</h3>
+                        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                            <button class="btn btn-sm" onclick="abrirModuloAdmin()">＋ Módulo</button>
+                            <button class="btn btn-sm btn-outline" onclick="voltarListaCursosAdmin()">← Voltar</button>
+                        </div>
+                    </div>
+                    ${modulos.map(m => `
+                        <div style="border:1px solid var(--border);border-radius:12px;padding:.9rem 1rem;margin-bottom:.8rem">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:.7rem">
+                                <b>📁 ${escH(m.titulo)}</b>
+                                <div style="display:flex;gap:.4rem">
+                                    <button class="btn btn-sm" onclick="abrirAulaAdmin(null,${m.id})">＋ Aula</button>
+                                    <button class="btn btn-sm btn-danger" onclick="excluirModuloAdmin(${m.id})">🗑</button>
+                                </div>
+                            </div>
+                            ${aulas.filter(a => a.modulo_id === m.id).map(desenhaAulaAdminRow).join('')}
+                        </div>`).join('')}
+                    ${semModulo.length ? `<div style="border:1px solid var(--border);border-radius:12px;padding:.9rem 1rem;margin-bottom:.8rem"><b>📁 Aulas sem módulo</b>${semModulo.map(desenhaAulaAdminRow).join('')}</div>` : ''}
+                    <button class="btn btn-outline btn-sm" onclick="abrirAulaAdmin(null,null)">＋ Aula avulsa</button>
+                </div>`;
+        }
+        function desenhaAulaAdminRow(a) {
+            const ic = a.tipo === 'live' ? '🔴' : a.tipo === 'texto' ? '📄' : '▶';
+            return `<div style="display:flex;align-items:center;gap:.7rem;padding:.55rem .7rem;background:var(--dark);border:1px solid var(--border);border-radius:10px;margin-top:.5rem;font-size:.85rem">
+                <span>${ic}</span>
+                <div style="flex:1;min-width:0">
+                    <div>${escH(a.titulo)}</div>
+                    <div style="font-size:.7rem;color:var(--text-muted)">${a.tipo === 'live' ? (a.ao_vivo_em ? '🗓 ' + dataHoraBr(a.ao_vivo_em) : 'sem data') : (a.duracao_min + ' min')}</div>
+                </div>
+                ${a.tipo === 'live' ? (a.ao_vivo_status === 'ao_vivo'
+                    ? `<button class="btn btn-sm btn-danger" onclick="liveAdmin(${a.id},'encerrada')">■ Encerrar</button>`
+                    : `<button class="btn btn-sm btn-success" onclick="liveAdmin(${a.id},'ao_vivo')">● No ar</button>`) : ''}
+                <button class="btn btn-sm btn-outline" onclick='abrirAulaAdmin(${JSON.stringify(a).replace(/'/g,"&#39;")}, null)'>✎</button>
+                <button class="btn btn-sm btn-danger" onclick="excluirAulaAdmin(${a.id})">🗑</button>
+            </div>`;
+        }
+        function voltarListaCursosAdmin() {
+            document.getElementById('editorCursoAdmin').style.display = 'none';
+            document.querySelector('#tab-acursos .card').style.display = '';
+        }
+        function abrirModuloAdmin() {
+            const t = prompt('Título do novo módulo:');
+            if (!t) return;
+            api(`/api/admin/cursos/${window.__cursoAdminId}/modulos`, { method: 'POST', body: JSON.stringify({ titulo: t }) })
+                .then(() => abrirEditorCursoAdmin(window.__cursoAdminId))
+                .catch(e => mostrarToast(e.message, 'erro'));
+        }
+        async function excluirModuloAdmin(id) {
+            if (!confirm('Excluir o módulo e suas aulas?')) return;
+            try { await api(`/api/admin/modulos/${id}`, { method: 'DELETE' }); abrirEditorCursoAdmin(window.__cursoAdminId); }
+            catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+        function abrirAulaAdmin(a, moduloId) {
+            a = a || {};
+            window.__moduloAlvoAdmin = a.modulo_id || moduloId || null;
+            abrirModal('modalAulaAdmin');
+            document.getElementById('modalAulaAdmin').innerHTML = `
+                <div class="modal-content">
+                    <h3>${a.id ? 'Editar aula' : 'Nova aula'}</h3>
+                    <div class="form-group"><label>Título</label><input id="aaTitulo" value="${escH(a.titulo||'')}"></div>
+                    <div class="form-group"><label>Tipo</label>
+                        <select id="aaTipo" onchange="document.getElementById('zonaLiveAdm').style.display=this.value==='live'?'':'none';document.getElementById('zonaTextoAdm').style.display=this.value==='texto'?'':'none';document.getElementById('zonaUrlAdm').style.display=this.value==='texto'?'none':''">
+                            <option value="video" ${a.tipo==='video'?'selected':''}>🎬 Vídeo gravado (YouTube)</option>
+                            <option value="live" ${a.tipo==='live'?'selected':''}>🔴 Aula ao vivo</option>
+                            <option value="texto" ${a.tipo==='texto'?'selected':''}>📄 Texto / material</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="zonaUrlAdm" style="display:${a.tipo==='texto'?'none':''}">
+                        <label>Link (YouTube)</label>
+                        <input id="aaUrl" value="${escH(a.url||'')}">
+                        <div style="font-size:.75rem;color:var(--text-muted)">Para aula ao vivo: cole o link da transmissão (YouTube Live). O vídeo abre para os alunos quando você clicar em "No ar".</div>
+                    </div>
+                    <div class="form-group" id="zonaLiveAdm" style="display:${a.tipo==='live'?'':'none'}"><label>Data e hora</label><input id="aaLive" type="datetime-local" value="${a.ao_vivo_em ? new Date(a.ao_vivo_em).toISOString().slice(0,16) : ''}"></div>
+                    <div class="form-group" id="zonaTextoAdm" style="display:${a.tipo==='texto'?'':'none'}"><label>Conteúdo</label><textarea id="aaTexto" rows="4">${escH(a.texto||'')}</textarea></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Duração (min)</label><input id="aaDur" type="number" value="${a.duracao_min ?? 10}"></div>
+                        <div class="form-group"><label>Ordem</label><input id="aaOrd" type="number" value="${a.ordem ?? 99}"></div>
+                    </div>
+                    <button class="btn btn-block" onclick="salvarAulaAdmin(${a.id||0})">${a.id?'Salvar':'Adicionar'}</button>
+                    <button class="btn btn-block btn-outline" style="margin-top:.5rem" onclick="fecharModal('modalAulaAdmin')">Cancelar</button>
+                </div>`;
+        }
+        async function salvarAulaAdmin(id) {
+            const corpo = {
+                curso_id: window.__cursoAdminId,
+                modulo_id: id ? (cursoAdminAberto.aulas.find(a => a.id === id) || {}).modulo_id : window.__moduloAlvoAdmin,
+                titulo: document.getElementById('aaTitulo').value,
+                tipo: document.getElementById('aaTipo').value,
+                url: document.getElementById('aaUrl') ? document.getElementById('aaUrl').value.trim() : null,
+                texto: document.getElementById('aaTexto').value,
+                duracao_min: document.getElementById('aaDur').value,
+                ao_vivo_em: document.getElementById('aaLive') && document.getElementById('aaLive').value ? new Date(document.getElementById('aaLive').value).toISOString() : null,
+                ordem: document.getElementById('aaOrd').value
+            };
+            if (!corpo.titulo) { mostrarToast('Informe o título.', 'erro'); return; }
+            if (corpo.tipo !== 'texto' && !corpo.url) { mostrarToast('Cole o link da aula.', 'erro'); return; }
+            try {
+                if (id) await api(`/api/admin/aulas/${id}`, { method: 'PUT', body: JSON.stringify(corpo) });
+                else await api('/api/admin/aulas', { method: 'POST', body: JSON.stringify(corpo) });
+                fecharModal('modalAulaAdmin');
+                abrirEditorCursoAdmin(window.__cursoAdminId);
+            } catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+        async function excluirAulaAdmin(id) {
+            if (!confirm('Excluir esta aula?')) return;
+            try { await api(`/api/admin/aulas/${id}`, { method: 'DELETE' }); abrirEditorCursoAdmin(window.__cursoAdminId); }
+            catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+        async function liveAdmin(aulaId, status) {
+            if (!confirm(status === 'ao_vivo' ? 'Entrar no ar agora? A aula abre para todos os alunos.' : 'Encerrar a transmissão?')) return;
+            try { await api(`/api/admin/aulas/${aulaId}/live`, { method: 'POST', body: JSON.stringify({ status }) }); abrirEditorCursoAdmin(window.__cursoAdminId); }
+            catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+
+        // ---------- INSCRIÇÕES ----------
+        async function carregarInscricoesAdmin() {
+            try {
+                const insc = await api('/api/admin/inscricoes');
+                const pend = insc.filter(i => ['pendente','verificando'].includes(i.status)).length;
+                const bi = document.getElementById('badgeInscPend');
+                bi.style.display = pend ? '' : 'none'; bi.textContent = pend;
+                document.getElementById('tabelaInscricoesAdmin').innerHTML = insc.map(i => `
+                    <tr>
+                        <td><b>${escH(i.aluno_nome)}</b><div style="font-size:.72rem;color:var(--text-muted)">${escH(i.aluno_email)}</div></td>
+                        <td style="font-size:.85rem">${escH(i.curso_titulo)}</td>
+                        <td>${i.criador_tipo === 'admin' ? '<span class="badge badge-warning">★ oficial</span>' : `<span class="badge">${escH(i.loja_nome||'loja')}</span>`}</td>
+                        <td><b>${realFmt(i.valor)}</b></td>
+                        <td>${badgeMkt(i.status)}</td>
+                        <td style="font-size:.68rem;font-family:monospace">${i.e2e_id ? escH(i.e2e_id) : '—'}</td>
+                        <td style="white-space:nowrap">
+                            ${['pendente','verificando'].includes(i.status) ? `<button class="btn btn-sm btn-success" onclick="confirmarInscAdmin(${i.id})">✓ Confirmar</button>` : ''}
+                            ${['pendente','verificando'].includes(i.status) ? `<button class="btn btn-sm btn-danger" onclick="cancelarInscAdmin(${i.id})">✕</button>` : ''}
+                        </td>
+                    </tr>`).join('') || '<tr><td colspan="7"><div class="vazio">Nenhuma inscrição ainda.</div></td></tr>';
+            } catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+        async function confirmarInscAdmin(id) {
+            if (!confirm('Confirmar esta inscrição? O aluno recebe acesso ao curso.')) return;
+            try { await api(`/api/admin/inscricoes/${id}/confirmar`, { method: 'POST' }); carregarInscricoesAdmin(); }
+            catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+        async function cancelarInscAdmin(id) {
+            if (!confirm('Cancelar esta inscrição?')) return;
+            try { await api(`/api/admin/inscricoes/${id}/cancelar`, { method: 'POST' }); carregarInscricoesAdmin(); }
+            catch (e) { mostrarToast(e.message, 'erro'); }
+        }
+</script>
+
+<script>
+/* PWA - registro do Service Worker */
+(function () {
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+    }
+})();
+</script>
+</body>
+</html>

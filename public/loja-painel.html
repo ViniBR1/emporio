@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel da Loja — Empório Barbe</title>
+    <meta name="theme-color" content="#ffffff">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <style>
+/* ===== CSS compartilhado (app.css embutido — funciona offline) ===== */
+/* ============================================================
+   EMPÓRIO BARBE v4 — Sistema de design fluido compartilhado
+   Paleta oficial: BRANCO · PRETO · DOURADO
+   Usado por: index, mercado, cursos, curso, aprender, loja
+   ============================================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    /* dourado (contraste calibrado para fundo branco) */
+    --ouro: #c9992e;
+    --ouro-claro: #e9cf8f;
+    --ouro-escuro: #a87b1f;
+    /* neutros */
+    --preto: #ffffff;          /* fundo da página (branco) */
+    --carvao: #f6f4f0;         /* faixas alternadas */
+    --card: #ffffff;
+    --card-hover: #fffdf6;
+    --borda: #e8e4dc;
+    --borda-claro: #d9d3c7;
+    --ink: #131210;            /* preto de verdade (texto/dark sections) */
+    --texto: #171511;
+    --texto-suave: #6f6a61;
+    --verde: #1e9e5a;
+    --verde-esc: #157a44;
+    --vermelho: #d64533;
+    --azul: #2f7fd0;
+    --roxo: #8e5ab1;
+    --raio: 24px;
+    --raio-sm: 14px;
+    --sombra: 0 10px 34px rgba(24, 18, 6, .10);
+    --sombra-ouro: 0 8px 26px rgba(201, 153, 46, .28);
+    --grad-ouro: linear-gradient(135deg, #ecd27c 0%, #d2a52c 52%, #b98b1d 100%);
+    --max: 1240px;
+}
+
+html { scroll-behavior: smooth; }
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--preto);
+    color: var(--texto);
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+
+.container { width: min(100% - 2.5rem, var(--max)); margin-inline: auto; min-width: 0; }
+
+/* ---------- Tipografia fluida ---------- */
+h1, h2, h3, h4 { line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+h1 { font-size: clamp(1.9rem, 1.2rem + 3.4vw, 3.6rem); }
+h2 { font-size: clamp(1.5rem, 1.1rem + 2vw, 2.4rem); }
+h3 { font-size: clamp(1.15rem, 1rem + .8vw, 1.5rem); }
+.ouro-txt { background: var(--grad-ouro); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.suave { color: var(--texto-suave); }
+
+/* Seção escura (preto) para destaques */
+.secao-escura { background: var(--ink); color: #f5f2ea; }
+.secao-escura .suave { color: rgba(245, 242, 234, .62); }
+.secao-escura .card { background: #1d1b17; border-color: #322e26; color: #f5f2ea; }
+
+/* ---------- Cabeçalho ---------- */
+.topo {
+    position: sticky; top: 0; z-index: 200;
+    background: rgba(255, 255, 255, .88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--borda);
+}
+.topo-inner {
+    width: min(100% - 2rem, var(--max));
+    margin-inline: auto;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; padding: .7rem 0;
+}
+.marca {
+    display: flex; align-items: center; gap: .55rem;
+    font-weight: 800; font-size: 1.15rem; letter-spacing: -.02em; cursor: pointer;
+    transition: transform .25s; color: var(--texto);
+}
+.marca:hover { transform: scale(1.03); }
+.marca .logo-icone {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: var(--grad-ouro); color: #241a08;
+    display: grid; place-items: center; font-size: 1.05rem;
+    box-shadow: var(--sombra-ouro);
+}
+.nav-principal { display: flex; gap: .25rem; align-items: center; flex-wrap: wrap; }
+.nav-principal a {
+    padding: .45rem .85rem; border-radius: 999px; font-size: .92rem; font-weight: 600;
+    color: var(--texto-suave); transition: .25s; cursor: pointer; white-space: nowrap;
+}
+.nav-principal a:hover { color: var(--ouro-escuro); background: rgba(201, 153, 46, .10); }
+.nav-principal a.ativo { color: var(--ouro-escuro); background: rgba(201, 153, 46, .16); }
+.btn-menu-mobile {
+    display: none; background: var(--card); border: 1px solid var(--borda); color: var(--texto);
+    width: 42px; height: 42px; border-radius: 12px; font-size: 1.1rem; cursor: pointer;
+}
+
+/* ---------- Botões ---------- */
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    background: var(--grad-ouro); color: #241a08; border: none; cursor: pointer;
+    padding: .72rem 1.5rem; border-radius: 999px; font-weight: 700; font-size: .95rem;
+    transition: transform .22s, box-shadow .22s, filter .22s; white-space: nowrap;
+    box-shadow: 0 3px 14px rgba(201, 153, 46, .22);
+}
+.btn:hover { transform: translateY(-2px) scale(1.02); box-shadow: var(--sombra-ouro); }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-outline { background: transparent; border: 1.5px solid var(--ouro-escuro); color: var(--ouro-escuro); box-shadow: none; }
+.btn-outline:hover { background: rgba(201, 153, 46, .12); box-shadow: none; }
+.btn-ghost { background: var(--card); border: 1px solid var(--borda); color: var(--texto); box-shadow: none; }
+.btn-ghost:hover { border-color: var(--ouro); color: var(--ouro-escuro); box-shadow: none; }
+.btn-preto { background: var(--ink); color: #f5f2ea; box-shadow: none; }
+.btn-preto:hover { background: #2a2822; box-shadow: 0 8px 24px rgba(0, 0, 0, .22); }
+.btn-sm { padding: .38rem .9rem; font-size: .82rem; }
+.btn-lg { padding: .95rem 2.2rem; font-size: 1.05rem; }
+.btn-verde { background: linear-gradient(135deg, #3fbf77, #1e9e5a); color: #ffffff; }
+.btn-vermelho { background: linear-gradient(135deg, #ff7b6f, #d64533); color: #fff; }
+.btn-bloco { width: 100%; }
+
+/* ---------- Cards e grids fluidos ---------- */
+.card {
+    background: var(--card); border: 1px solid var(--borda); border-radius: var(--raio);
+    padding: 1.4rem; transition: border-color .25s, transform .25s, box-shadow .25s, background .25s;
+    min-width: 0;
+}
+.card-hover:hover { transform: translateY(-5px); border-color: rgba(201, 153, 46, .55); box-shadow: var(--sombra); background: var(--card-hover); }
+
+.grid-fluida { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.grid-fluida-larga { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.grid-auto { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+
+/* ---------- Badges e selos ---------- */
+.badge {
+    display: inline-flex; align-items: center; gap: .35rem;
+    padding: .22rem .7rem; border-radius: 999px; font-size: .74rem; font-weight: 700;
+    letter-spacing: .02em; white-space: nowrap;
+}
+.badge-ouro { background: rgba(201, 153, 46, .14); color: var(--ouro-escuro); border: 1px solid rgba(201, 153, 46, .4); }
+.badge-verde { background: rgba(30, 158, 90, .12); color: var(--verde-esc); border: 1px solid rgba(30, 158, 90, .35); }
+.badge-vermelho { background: rgba(214, 69, 51, .12); color: var(--vermelho); border: 1px solid rgba(214, 69, 51, .3); }
+.badge-azul { background: rgba(47, 127, 208, .12); color: var(--azul); border: 1px solid rgba(47, 127, 208, .3); }
+.badge-cinza { background: rgba(0, 0, 0, .05); color: var(--texto-suave); border: 1px solid var(--borda); }
+.badge-roxo { background: rgba(142, 90, 177, .12); color: var(--roxo); border: 1px solid rgba(142, 90, 177, .35); }
+
+.selo-oficial {
+    background: var(--grad-ouro); color: #241a08; padding: .2rem .65rem; border-radius: 999px;
+    font-size: .7rem; font-weight: 800; display: inline-flex; align-items: center; gap: .3rem;
+}
+
+/* ---------- Formulários ---------- */
+.campo { margin-bottom: 1rem; }
+.campo label { display: block; font-size: .85rem; font-weight: 600; color: var(--texto-suave); margin-bottom: .35rem; }
+.campo input, .campo select, .campo textarea {
+    width: 100%; background: #fbfaf7; border: 1.5px solid var(--borda); color: var(--texto);
+    border-radius: var(--raio-sm); padding: .7rem .9rem; font-size: .95rem; font-family: inherit;
+    transition: border-color .25s, box-shadow .25s;
+}
+.campo input:focus, .campo select:focus, .campo textarea:focus {
+    outline: none; border-color: var(--ouro); box-shadow: 0 0 0 3px rgba(201, 153, 46, .18);
+}
+.campo textarea { resize: vertical; min-height: 90px; }
+.campo .dica { font-size: .78rem; color: var(--texto-suave); margin-top: .3rem; }
+
+/* ---------- Modal ---------- */
+.modal-fundo {
+    position: fixed; inset: 0; background: rgba(19, 18, 16, .5); 
+    z-index: 500; display: grid; place-items: center; padding: 1rem;
+    opacity: 0; pointer-events: none; transition: opacity .28s;
+}
+.modal-fundo.aberto { opacity: 1; pointer-events: auto; }
+.modal {
+    background: var(--card); border: 1px solid var(--borda-claro); border-radius: 22px;
+    width: min(100%, 560px); max-height: 90vh; overflow-y: auto; padding: 1.6rem;
+    transform: translateY(24px) scale(.97); transition: transform .3s; box-shadow: var(--sombra);
+}
+.modal-fundo.aberto .modal { transform: none; }
+.modal-largo { width: min(100%, 760px); }
+.modal-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.1rem; }
+.modal-topo h3 { font-size: 1.25rem; }
+.fechar-modal {
+    background: var(--carvao); border: 1px solid var(--borda); color: var(--texto-suave);
+    width: 36px; height: 36px; border-radius: 10px; cursor: pointer; font-size: 1rem; transition: .2s;
+}
+.fechar-modal:hover { color: var(--vermelho); border-color: var(--vermelho); }
+
+/* ---------- Toast ---------- */
+.toast {
+    position: fixed; bottom: 1.4rem; left: 50%; transform: translateX(-50%) translateY(140%);
+    background: #ffffff; border: 1px solid var(--borda-claro); color: var(--texto);
+    padding: .85rem 1.4rem; border-radius: 14px; z-index: 900; box-shadow: 0 16px 44px rgba(24, 18, 6, .22);
+    font-weight: 600; font-size: .92rem; max-width: min(92vw, 480px); text-align: center;
+    transition: transform .35s cubic-bezier(.2, .9, .3, 1.2);
+}
+.toast.visivel { transform: translateX(-50%) translateY(0); }
+.toast.sucesso { border-color: rgba(30, 158, 90, .55); }
+.toast.erro { border-color: rgba(214, 69, 51, .55); }
+
+/* ---------- Skeleton ---------- */
+.skeleton {
+    background: linear-gradient(100deg, #f1efe9 40%, #faf8f4 50%, #f1efe9 60%);
+    background-size: 200% 100%; animation: brilho 1.3s infinite; border-radius: var(--raio-sm);
+}
+@keyframes brilho { to { background-position: -200% 0; } }
+
+/* ---------- Animação de entrada ---------- */
+.revelar { opacity: 0; transform: translateY(26px); transition: opacity .6s ease, transform .6s ease; }
+.revelar.visivel { opacity: 1; transform: none; }
+
+/* ---------- Tabelas ---------- */
+.tabela-envolve { overflow-x: auto; border-radius: var(--raio-sm); border: 1px solid var(--borda); min-width: 0; }
+table.tabela { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 540px; }
+.tabela th {
+    text-align: left; padding: .7rem .9rem; background: var(--carvao); color: var(--texto-suave);
+    font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--borda);
+    white-space: nowrap;
+}
+.tabela td { padding: .75rem .9rem; border-bottom: 1px solid var(--borda); vertical-align: middle; }
+.tabela tr:last-child td { border-bottom: none; }
+.tabela tbody tr { transition: background .2s; }
+.tabela tbody tr:hover { background: rgba(201, 153, 46, .05); }
+
+/* ---------- Estado vazio ---------- */
+.vazio { text-align: center; padding: 3rem 1rem; color: var(--texto-suave); }
+.vazio .icone { font-size: 2.6rem; margin-bottom: .6rem; opacity: .5; }
+
+/* ---------- PIX ---------- */
+.pix-caixa {
+    background: var(--carvao); border: 1.5px dashed rgba(201, 153, 46, .6); border-radius: var(--raio);
+    padding: 1.4rem; text-align: center;
+}
+.pix-qr { width: 230px; height: 230px; margin: .8rem auto; border-radius: 14px; background: #fff; padding: 10px; }
+.copia-cola {
+    background: var(--card); border: 1px solid var(--borda-claro); border-radius: var(--raio-sm);
+    padding: .65rem .8rem; font-size: .74rem; color: var(--texto-suave); word-break: break-all;
+    text-align: left; margin: .6rem 0; max-height: 70px; overflow-y: auto;
+}
+.pulsando { animation: pulsar 1.6s infinite; }
+@keyframes pulsar { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* ---------- Rodapé (preto) ---------- */
+.rodape { border-top: 1px solid var(--ink); margin-top: 4rem; padding: 2.8rem 0 2rem; background: var(--ink); color: #f5f2ea; }
+.rodape-grid { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.rodape h4 { font-size: .95rem; margin-bottom: .7rem; color: #ffffff; }
+.rodape .marca { color: #ffffff; }
+.rodape a, .rodape p { color: rgba(245, 242, 234, .66); font-size: .88rem; display: block; padding: .18rem 0; transition: .2s; }
+.rodape a:hover { color: var(--ouro-claro); }
+.rodape-base { text-align: center; color: rgba(245, 242, 234, .55); font-size: .8rem; margin-top: 2rem; padding-top: 1.4rem; border-top: 1px solid #2c2925; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 860px) {
+    .btn-menu-mobile { display: grid; place-items: center; }
+    .nav-principal {
+        display: none; position: absolute; top: 100%; left: 0; right: 0;
+        background: var(--card); border-bottom: 1px solid var(--borda);
+        flex-direction: column; align-items: stretch; padding: .8rem 1.2rem 1.1rem; gap: .15rem;
+        box-shadow: var(--sombra);
+    }
+    .nav-principal.aberto { display: flex; }
+    .nav-principal a { padding: .7rem 1rem; border-radius: 12px; font-size: 1rem; }
+}
+@media (max-width: 560px) {
+    .grid-fluida { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .8rem; }
+    .card { padding: 1rem; }
+    .modal { padding: 1.2rem; }
+}
+
+/* ---------- Cabeçalho com Entrar ---------- */
+.topo-acoes { display: flex; align-items: center; gap: .6rem; }
+.btn-entrar-topo {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: var(--grad-ouro); color: #241a08;
+    padding: .58rem 1.4rem; border-radius: 999px;
+    font-weight: 800; font-size: .92rem; white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(201, 153, 46, .3);
+    transition: transform .2s, box-shadow .2s;
+    border: none; cursor: pointer;
+}
+.btn-entrar-topo:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(201, 153, 46, .42); }
+.btn-entrar-topo svg { width: 15px; height: 15px; }
+
+/* ---------- Navegação inferior (todas as páginas) ---------- */
+.nav-baixo {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 400;
+    background: rgba(255, 255, 255, .95);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--borda);
+    padding: .45rem 0 calc(.5rem + env(safe-area-inset-bottom));
+}
+.nav-baixo-inner {
+    display: flex; align-items: center; justify-content: space-around;
+    max-width: 640px; margin: 0 auto; padding: 0 .6rem;
+}
+.nav-baixo .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: .2rem;
+    font-size: .62rem; font-weight: 700; color: var(--texto-suave);
+    padding: .35rem .45rem; border-radius: 14px; transition: color .2s;
+    min-width: 0; cursor: pointer; background: none; border: none;
+}
+.nav-baixo .nav-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-baixo .nav-item svg { width: 21px; height: 21px; }
+.nav-baixo .nav-item:hover, .nav-baixo .nav-item.ativo { color: var(--ouro-escuro); }
+.nav-fab {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: var(--grad-ouro); color: #241a08;
+    display: grid; place-items: center;
+    margin-top: -26px; flex-shrink: 0;
+    box-shadow: 0 10px 26px rgba(201, 153, 46, .45), 0 0 0 6px #fff;
+    border: none; cursor: pointer;
+    transition: transform .2s;
+}
+.nav-fab:hover { transform: translateY(-3px); }
+.nav-fab:active { transform: scale(.95); }
+.nav-fab svg { width: 25px; height: 25px; }
+.nav-fab-rotulo { text-align: center; font-size: .62rem; font-weight: 800; color: var(--ink); margin-top: .14rem; }
+
+</style>
+    <style>
+        .painel-login { max-width: 460px; margin: clamp(2rem, 7vw, 4.5rem) auto; }
+        .painel-login .card { padding: 2.2rem; }
+
+        .layout { display: grid; grid-template-columns: 250px 1fr; gap: 1.3rem; padding: 1.3rem 0 4rem; align-items: start; }
+        .lateral {
+            position: sticky; top: 84px; background: var(--card); border: 1px solid var(--borda);
+            border-radius: var(--raio); padding: .8rem; display: flex; flex-direction: column; gap: .2rem;
+        }
+        .lateral .quem { padding: .8rem .8rem 1rem; border-bottom: 1px solid var(--borda); margin-bottom: .5rem; }
+        .lateral .quem .nome { font-weight: 800; font-size: .98rem; }
+        .lateral a.nav-item {
+            display: flex; align-items: center; gap: .7rem; padding: .62rem .85rem; border-radius: 12px;
+            color: var(--texto-suave); font-size: .9rem; font-weight: 600; cursor: pointer; transition: .2s;
+        }
+        .lateral a.nav-item:hover { color: var(--ouro); background: rgba(245,176,65,.07); }
+        .lateral a.nav-item.ativo { color: var(--ouro); background: rgba(245,176,65,.13); }
+        .lateral .grupo { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--texto-suave); font-weight: 800; padding: .9rem .85rem .35rem; }
+
+        .stats-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+        .stat-card { padding: 1.15rem 1.3rem; }
+        .stat-card .v { font-size: 1.7rem; font-weight: 800; }
+        .stat-card .k { font-size: .78rem; color: var(--texto-suave); }
+
+        .aba { display: none; }
+        .aba.ativa { display: block; animation: surge .35s ease; }
+        @keyframes surge { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; } }
+
+        .grade-curso { border: 1px solid var(--borda); border-radius: var(--raio); background: var(--card); padding: 1.1rem 1.2rem; margin-bottom: 1rem; }
+        .aula-item-edit { display: flex; align-items: center; gap: .8rem; padding: .6rem .9rem; background: var(--carvao); border: 1px solid var(--borda); border-radius: 12px; margin-top: .5rem; font-size: .86rem; }
+        .aula-item-edit .ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex-shrink: 0; background: rgba(245,176,65,.12); color: var(--ouro); font-size: .78rem; }
+        .aula-item-edit .ic.live { background: rgba(231,76,60,.15); color: #ff8f84; }
+        .aula-item-edit .ic.texto { background: rgba(52,152,219,.12); color: #7dc4f0; }
+
+        .plano-card { position: relative; }
+        .plano-card.recomendado { border-color: rgba(245,176,65,.55); }
+        .plano-card .faixa-rec { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); }
+
+        .sem-plano { border: 1.5px dashed rgba(245,176,65,.5); border-radius: var(--raio); padding: 1.6rem; text-align: center; }
+
+        @media (max-width: 880px) {
+            .layout { grid-template-columns: 1fr; }
+            .lateral { position: static; flex-direction: row; flex-wrap: wrap; }
+            .lateral .quem { display: none; }
+            .lateral .grupo { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topo">
+        <div class="topo-inner">
+            <div class="marca" onclick="location.href='/'">
+                <span class="logo-icone">✂</span>
+                <span>Empório <span class="ouro-txt">Barbe</span></span>
+                <span class="badge badge-ouro" style="margin-left:.5rem">PAINEL DA LOJA</span>
+            </div>
+            <nav class="nav-principal">
+                <a href="/">Ver site</a>
+                <a href="/mercado">Marketplace</a>
+                <a href="/cursos">Cursos</a>
+            </nav>
+            <button class="btn-menu-mobile" onclick="alternarMenu()" aria-label="Menu">☰</button>
+        </div>
+    </header>
+
+    <!-- ==================== LOGIN / CADASTRO ==================== -->
+    <main class="container painel-login" id="telaAuth">
+        <div class="card" id="caixaLogin">
+            <div style="text-align:center;margin-bottom:1.5rem">
+                <div style="font-size:2.4rem">🏪</div>
+                <h2 style="margin-top:.4rem">Entrar como loja</h2>
+                <p class="suave" style="font-size:.9rem">Gerencie seus produtos, cursos e pedidos.</p>
+            </div>
+            <div class="campo"><label>E-mail</label><input id="loEmail" type="email" placeholder="sualoja@email.com"></div>
+            <div class="campo"><label>Senha</label><input id="loSenha" type="password" placeholder="Sua senha" onkeydown="if(event.key==='Enter')loginLoja()"></div>
+            <button class="btn btn-bloco btn-lg" onclick="loginLoja()">Entrar</button>
+            <p class="suave" style="text-align:center;margin-top:1.1rem;font-size:.88rem">
+                Ainda não tem loja? <a style="color:var(--ouro);cursor:pointer;font-weight:700" onclick="mostrarCadastro()">Cadastrar minha loja →</a>
+            </p>
+            <p id="loErro" style="color:var(--vermelho);text-align:center;margin-top:.7rem;display:none;font-size:.88rem"></p>
+        </div>
+
+        <div class="card" id="caixaCadastro" style="display:none">
+            <div style="text-align:center;margin-bottom:1.4rem">
+                <div style="font-size:2.4rem">🚀</div>
+                <h2 style="margin-top:.4rem">Cadastrar minha loja</h2>
+                <p class="suave" style="font-size:.9rem">Grátis para criar. Depois escolha um plano mensal para publicar na vitrine.</p>
+            </div>
+            <div class="campo"><label>Nome da loja *</label><input id="cNome" placeholder="Ex.: Navalha de Ouro Barber Shop"></div>
+            <div class="campo"><label>E-mail (login) *</label><input id="cEmail" type="email" placeholder="sualoja@email.com"></div>
+            <div class="campo"><label>Senha * <span class="dica" style="display:inline">— mínimo 6 caracteres</span></label><input id="cSenha" type="password" placeholder="••••••"></div>
+            <div class="campo"><label>WhatsApp *</label><input id="cZap" placeholder="(21) 9 9999-9999"></div>
+            <div class="campo"><label>Chave PIX <span class="dica" style="display:inline">— o cliente paga direto nessa chave</span></label><input id="cPix" placeholder="Telefone, CPF/CNPJ, e-mail ou aleatória"></div>
+            <div class="campo"><label>Nome do recebedor PIX</label><input id="cPixNome" placeholder="Como consta no banco (ex.: JOAO DA SILVA)"></div>
+            <button class="btn btn-bloco btn-lg" onclick="cadastrarLoja()">Criar minha loja</button>
+            <p class="suave" style="text-align:center;margin-top:1.1rem;font-size:.88rem">
+                Já tem conta? <a style="color:var(--ouro);cursor:pointer;font-weight:700" onclick="mostrarLogin()">Entrar</a>
+            </p>
+            <p id="cErro" style="color:var(--vermelho);text-align:center;margin-top:.7rem;display:none;font-size:.88rem"></p>
+        </div>
+    </main>
+
+    <!-- ==================== PAINEL ==================== -->
+    <main class="container" id="telaPainel" style="display:none">
+        <div class="layout">
+            <aside class="lateral">
+                <div class="quem">
+                    <div class="nome" id="pNomeLoja">—</div>
+                    <div class="suave" style="font-size:.76rem" id="pStatusPlano">—</div>
+                </div>
+                <a class="nav-item ativo" data-aba="resumo" onclick="mudarAba('resumo')">📊 Resumo</a>
+                <a class="nav-item" data-aba="pedidos" onclick="mudarAba('pedidos')">📦 Pedidos <span class="badge badge-ouro" id="badgePedidos" style="display:none">0</span></a>
+                <div class="grupo">Vitrine</div>
+                <a class="nav-item" data-aba="produtos" onclick="mudarAba('produtos')">🛍️ Produtos</a>
+                <a class="nav-item" data-aba="cursos" onclick="mudarAba('cursos')">🎓 Cursos</a>
+                <a class="nav-item" data-aba="inscricoes" onclick="mudarAba('inscricoes')">👥 Alunos <span class="badge badge-ouro" id="badgeInsc" style="display:none">0</span></a>
+                <div class="grupo">Conta</div>
+                <a class="nav-item" data-aba="plano" onclick="mudarAba('plano')">💳 Plano</a>
+                <a class="nav-item" data-aba="loja" onclick="mudarAba('loja')">⚙️ Minha Loja</a>
+                <a class="nav-item" onclick="logoutLoja()" style="color:var(--vermelho)">🚪 Sair</a>
+            </aside>
+
+            <div>
+                <!-- RESUMO -->
+                <section class="aba ativa" id="aba-resumo">
+                    <h2 style="margin-bottom:1.2rem">📊 Resumo</h2>
+                    <div class="stats-grid" id="statsResumo"></div>
+                    <div id="alertaPix" style="margin-top:1.3rem"></div>
+                    <div class="card" style="margin-top:1.3rem">
+                        <h3 style="margin-bottom:.8rem">Últimos pedidos</h3>
+                        <div id="ultimosPedidos"></div>
+                    </div>
+                </section>
+
+                <!-- PEDIDOS -->
+                <section class="aba" id="aba-pedidos">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;flex-wrap:wrap;gap:.8rem">
+                        <h2>📦 Pedidos</h2>
+                        <button class="btn btn-ghost btn-sm" onclick="carregarPedidos()">⟳ Atualizar</button>
+                    </div>
+                    <div class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto" id="tabelaPedidos"></div></div>
+                </section>
+
+                <!-- PRODUTOS -->
+                <section class="aba" id="aba-produtos">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;flex-wrap:wrap;gap:.8rem">
+                        <div>
+                            <h2>🛍️ Produtos</h2>
+                            <p class="suave" style="font-size:.85rem" id="usoProdutos"></p>
+                        </div>
+                        <button class="btn" onclick="abrirProduto()">＋ Novo produto</button>
+                    </div>
+                    <div class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto" id="tabelaProdutos"></div></div>
+                </section>
+
+                <!-- CURSOS -->
+                <section class="aba" id="aba-cursos">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;flex-wrap:wrap;gap:.8rem">
+                        <div>
+                            <h2>🎓 Meus cursos</h2>
+                            <p class="suave" style="font-size:.85rem" id="usoCursos"></p>
+                        </div>
+                        <button class="btn" onclick="abrirCurso()">＋ Novo curso</button>
+                    </div>
+                    <div id="listaCursos"></div>
+                    <div id="editorCurso" style="display:none"></div>
+                </section>
+
+                <!-- INSCRIÇÕES -->
+                <section class="aba" id="aba-inscricoes">
+                    <h2 style="margin-bottom:1.2rem">👥 Alunos inscritos</h2>
+                    <div class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto" id="tabelaInscricoes"></div></div>
+                </section>
+
+                <!-- PLANO -->
+                <section class="aba" id="aba-plano">
+                    <h2 style="margin-bottom:1.2rem">💳 Plano da loja</h2>
+                    <div id="statusPlanoBox"></div>
+                    <h3 style="margin:2rem 0 1rem">Escolher / trocar plano</h3>
+                    <div class="grid-auto" id="gridPlanos"></div>
+                    <h3 style="margin:2.4rem 0 1rem">Histórico de mensalidades</h3>
+                    <div class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto" id="tabelaMensalidades"></div></div>
+                </section>
+
+                <!-- MINHA LOJA -->
+                <section class="aba" id="aba-loja">
+                    <h2 style="margin-bottom:1.2rem">⚙️ Minha Loja</h2>
+                    <div class="grid-auto" style="grid-template-columns:1fr 1fr;gap:1.3rem">
+                        <div class="card">
+                            <h3 style="margin-bottom:1rem">Perfil público</h3>
+                            <div class="campo"><label>Nome</label><input id="fNome"></div>
+                            <div class="campo"><label>Descrição</label><textarea id="fDescricao" rows="3"></textarea></div>
+                            <div class="campo"><label>Categoria</label><input id="fCategoria" placeholder="Ex.: Barbearia, Produtos, Equipamentos"></div>
+                            <div class="campo"><label>Logo (URL da imagem)</label><input id="fLogo" placeholder="https://…"></div>
+                            <div class="campo"><label>Capa (URL da imagem)</label><input id="fCapa" placeholder="https://…"></div>
+                            <div class="campo"><label>WhatsApp</label><input id="fZap"></div>
+                            <div class="campo"><label>Instagram</label><input id="fInsta" placeholder="@sualoja"></div>
+                            <div class="campo"><label>Endereço</label><input id="fEndereco"></div>
+                        </div>
+                        <div>
+                            <div class="card" style="margin-bottom:1.3rem">
+                                <h3 style="margin-bottom:1rem">💸 Recebimentos via PIX</h3>
+                                <div class="campo"><label>Chave PIX</label><input id="fPix" placeholder="Telefone, CPF/CNPJ, e-mail ou aleatória"><div class="dica">O cliente paga DIRETO nessa chave — o dinheiro cai na sua conta.</div></div>
+                                <div class="campo"><label>Nome do recebedor</label><input id="fPixNome" placeholder="Como consta no banco"></div>
+                                <div class="campo"><label>Cidade (do PIX)</label><input id="fPixCidade"></div>
+                                <div class="card" style="background:var(--carvao);padding:1rem;margin-top:.4rem">
+                                    <b style="font-size:.9rem">⚡ Validação automática (opcional)</b>
+                                    <p class="suave" style="font-size:.8rem;margin:.4rem 0 .7rem">Cole seu <b>Access Token do Mercado Pago</b> para que os pagamentos PIX sejam confirmados automaticamente pelo sistema, sem você precisar conferir comprovante por comprovante.</p>
+                                    <div class="campo" style="margin:0"><input id="fMpToken" placeholder="APP_USR-… (deixe vazio se não usar)"></div>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <h3 style="margin-bottom:1rem">🔐 Segurança</h3>
+                                <div class="campo"><label>Nova senha <span class="dica" style="display:inline">— deixe vazio para manter</span></label><input id="fSenha" type="password" placeholder="••••••"></div>
+                                <button class="btn btn-bloco" onclick="salvarLoja()">Salvar alterações</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="rodape" style="margin-top:0">
+        <div class="container"><div class="rodape-base">© <span id="anoAtual">2026</span> Empório Barbe — Marketplace com PIX direto para sua loja.</div></div>
+    </footer>
+
+    <script>
+/* ===== JS compartilhado (app.js embutido — funciona offline) ===== */
+/* ============================================================
+   EMPÓRIO BARBE v3 — JS compartilhado
+   Helpers de API, toast, formatação, checkout PIX com
+   validação automática (polling) e comprovante E2E.
+   ============================================================ */
+
+async function api(url, opcoes = {}) {
+    try {
+        const r = await fetch(url, {
+            headers: { 'Content-Type': 'application/json', ...(opcoes.headers || {}) },
+            ...opcoes
+        });
+        const dado = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(dado.error || 'Erro na requisição');
+        return dado;
+    } catch (e) {
+        throw e;
+    }
+}
+
+let toastTimer = null;
+function toast(msg, tipo = '') {
+    let el = document.getElementById('toastGlobal');
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'toastGlobal';
+        el.className = 'toast ' + tipo;
+        document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.className = 'toast visivel ' + tipo;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = 'toast ' + tipo; }, 4200);
+}
+
+const real = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function dataBr(iso, comHora) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    return d.toLocaleDateString('pt-BR', comHora ? { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' } : undefined);
+}
+
+function youtubeId(url) {
+    if (!url) return null;
+    const m = String(url).match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    return m ? m[1] : null;
+}
+
+function inicializarRevelacao() {
+    const obs = new IntersectionObserver(entradas => {
+        entradas.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visivel'); obs.unobserve(e.target); } });
+    }, { threshold: .12 });
+    document.querySelectorAll('.revelar').forEach(el => obs.observe(el));
+}
+
+function alternarMenu() {
+    const nav = document.querySelector('.nav-principal');
+    if (nav) nav.classList.toggle('aberto');
+}
+
+/* ============================================================
+   CHECKOUT PIX — modal reutilizável (confirmação REAL)
+   iniciarCheckoutPix({
+     titulo, subtitulo, valor, pagamento: {txid, modo, copiaECola, qrCode},
+     aoPagar: fn ao confirmar pagamento (status pago)
+   })
+   • modo "mp" (Mercado Pago): consultamos a API oficial —
+     a tela confirma sozinha SOMENTE quando o banco aprovar
+     o pagamento de verdade.
+   • modo "chave" (PIX direto): o pagamento cai na conta do
+     recebedor; o cliente cola o código E2E do comprovante e
+     o recebedor valida. Nada de confirmação simulada.
+   ============================================================ */
+function iniciarCheckoutPix(cfg) {
+    let fundo = document.getElementById('modalPix');
+    if (fundo) fundo.remove();
+    fundo = document.createElement('div');
+    fundo.id = 'modalPix';
+    fundo.className = 'modal-fundo aberto';
+    document.body.appendChild(fundo);
+    let timer = null;
+
+    function desenhar(estado, extra) {
+        const p = cfg.pagamento;
+        const ehMp = p && (p.modo === 'mp' || p.automatico === true);
+        const topo = `
+            <div class="modal-topo">
+                <h3>${esc(cfg.titulo || 'Pagamento PIX')}</h3>
+                <button class="fechar-modal" onclick="document.getElementById('modalPix').remove();clearInterval(window.__pixTimer)">✕</button>
+            </div>
+            <p class="suave" style="font-size:.9rem;margin-bottom:.8rem">${esc(cfg.subtitulo || '')}</p>
+            <div style="text-align:center;margin-bottom:.4rem">
+                <span style="font-size:2.1rem;font-weight:800" class="ouro-txt">${real(cfg.valor)}</span>
+            </div>`;
+
+        if (estado === 'aguardando') {
+            fundo.innerHTML = `<div class="modal">
+                ${topo}
+                <div class="pix-caixa">
+                    <img class="pix-qr" src="${p.qrCode || ''}" alt="QR Code PIX" onerror="this.style.display='none'">
+                    <button class="btn btn-bloco" onclick="copiarTextoPix('${p.copiaECola.replace(/'/g, "\\'")}')">
+                        📋 Copiar código PIX
+                    </button>
+                </div>
+                ${ehMp
+                    ? `<p class="suave" style="text-align:center;font-size:.85rem;margin-top:.9rem">⏳ <span class="pulsando">Aguardando pagamento… o Mercado Pago confirma sozinho quando o banco aprovar.</span></p>`
+                    : `<p class="suave" style="text-align:center;font-size:.85rem;margin-top:.9rem">⏳ <span class="pulsando">Pague pelo app do banco e cole abaixo o código do comprovante (E2E).</span></p>
+                       <div class="campo" style="margin-top:.7rem">
+                           <input id="e2eInput" placeholder="Ex: E123456789012345678901234567890" style="text-transform:uppercase">
+                           <div class="dica">Comprovante PIX → "código E2E" / "identificador da transação".</div>
+                       </div>
+                       <button class="btn btn-bloco" onclick="enviarE2e('${p.txid}')">Enviar comprovante</button>`}
+            </div>`;
+            if (p.qrCode) {
+                const img = fundo.querySelector('.pix-qr');
+                if (!img.src || img.src === location.href) img.src = p.qrCode;
+            }
+        } else if (estado === 'verificando') {
+            fundo.innerHTML = `<div class="modal">
+                ${topo}
+                <div class="pix-caixa">
+                    <div style="font-size:2.6rem;margin-bottom:.5rem">🔍</div>
+                    <h3>Verificando pagamento…</h3>
+                    <p class="suave" style="font-size:.9rem;margin-top:.4rem">${esc(extra || 'Validando seu pagamento…')}</p>
+                </div>
+                <p class="suave" style="text-align:center;font-size:.85rem;margin-top:.9rem">⏳ <span class="pulsando">Verificando…</span></p>
+            </div>`;
+        } else if (estado === 'pago') {
+            clearInterval(window.__pixTimer);
+            fundo.innerHTML = `<div class="modal" style="text-align:center">
+                <div style="width:84px;height:84px;border-radius:50%;background:rgba(46,204,113,.15);display:grid;place-items:center;margin:0 auto 1rem;font-size:2.4rem">✅</div>
+                <h3>Pagamento confirmado!</h3>
+                <p class="suave" style="margin:.6rem 0 1.4rem">${esc(cfg.msgPago || 'Seu pagamento foi validado com sucesso.')}</p>
+                ${cfg.htmlSucesso || ''}
+                <button class="btn btn-bloco" onclick="document.getElementById('modalPix').remove();${cfg.acaoFechar || ''}">${esc(cfg.textoFechar || 'Concluir')}</button>
+            </div>`;
+            if (cfg.aoPagar) cfg.aoPagar();
+        }
+    }
+
+    window.copiarTextoPix = function (codigo) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(codigo)
+                .then(() => toast('Código PIX copiado!', 'sucesso'))
+                .catch(() => toast('Não deu para copiar — selecione e copie manualmente.', 'erro'));
+        } else {
+            toast('Não deu para copiar — selecione e copie manualmente.', 'erro');
+        }
+    };
+
+    window.enviarE2e = async (txid) => {
+        const input = document.getElementById('e2eInput');
+        const v = (input.value || '').trim();
+        if (!v) { toast('Cole o código E2E do comprovante.', 'erro'); return; }
+        try {
+            const r = await api('/api/pix/e2e', { method: 'POST', body: JSON.stringify({ txid, e2e: v }) });
+            if (r.status === 'pago') { desenhar('pago'); return; }
+            desenhar('verificando', r.mensagem);
+        } catch (e) { toast(e.message, 'erro'); }
+    };
+
+    desenhar('aguardando');
+
+    // polling: consulta o status até virar "pago"
+    clearInterval(window.__pixTimer);
+    window.__pixTimer = setInterval(async () => {
+        try {
+            const r = await api('/api/pix/status/' + cfg.pagamento.txid);
+            if (r.status === 'pago') desenhar('pago');
+            else if (r.status === 'cancelado') { clearInterval(window.__pixTimer); toast('Pagamento cancelado.', 'erro'); }
+            else if (r.status === 'verificando') {
+                const atual = fundo.querySelector('#e2eInput');
+                if (!atual) desenhar('verificando', 'Comprovante em análise pelo recebedor…');
+            }
+        } catch (e) { /* silencioso */ }
+    }, 4000);
+}
+
+</script>
+    <script>
+        let token = localStorage.getItem('eb_loja_token');
+        let me = null; // dados /api/lojas/me
+        let abaAtual = 'resumo';
+
+        function authHeaders() { return { Authorization: 'Bearer ' + token }; }
+        async function apiLoja(url, op = {}) {
+            return api(url, { ...op, headers: { ...authHeaders(), ...(op.headers || {}) } });
+        }
+
+        /* ==================== AUTENTICAÇÃO ==================== */
+        function mostrarCadastro() { document.getElementById('caixaLogin').style.display = 'none'; document.getElementById('caixaCadastro').style.display = ''; }
+        function mostrarLogin() { document.getElementById('caixaCadastro').style.display = 'none'; document.getElementById('caixaLogin').style.display = ''; }
+
+        async function loginLoja() {
+            const email = document.getElementById('loEmail').value.trim();
+            const senha = document.getElementById('loSenha').value;
+            try {
+                const r = await api('/api/lojas/login', { method: 'POST', body: JSON.stringify({ email, senha }) });
+                token = r.token; localStorage.setItem('eb_loja_token', token);
+                entrarPainel();
+            } catch (e) { document.getElementById('loErro').textContent = e.message; document.getElementById('loErro').style.display = ''; }
+        }
+
+        async function cadastrarLoja() {
+            const corpo = {
+                nome: document.getElementById('cNome').value.trim(),
+                email: document.getElementById('cEmail').value.trim(),
+                senha: document.getElementById('cSenha').value,
+                whatsapp: document.getElementById('cZap').value.trim(),
+                pix_chave: document.getElementById('cPix').value.trim(),
+                pix_nome: document.getElementById('cPixNome').value.trim()
+            };
+            if (!corpo.nome || !corpo.email || !corpo.senha || !corpo.whatsapp) {
+                document.getElementById('cErro').textContent = 'Preencha os campos obrigatórios.'; document.getElementById('cErro').style.display = ''; return;
+            }
+            try {
+                const r = await api('/api/lojas/registrar', { method: 'POST', body: JSON.stringify(corpo) });
+                token = r.token; localStorage.setItem('eb_loja_token', token);
+                toast('Loja criada! Agora escolha um plano para publicar.', 'sucesso');
+                entrarPainel();
+            } catch (e) { document.getElementById('cErro').textContent = e.message; document.getElementById('cErro').style.display = ''; }
+        }
+
+        function logoutLoja() { localStorage.removeItem('eb_loja_token'); location.reload(); }
+
+        async function entrarPainel() {
+            document.getElementById('telaAuth').style.display = 'none';
+            document.getElementById('telaPainel').style.display = '';
+            try {
+                me = await apiLoja('/api/lojas/me');
+                document.getElementById('pNomeLoja').textContent = me.loja.nome;
+                const ativa = me.assinatura_ativa;
+                document.getElementById('pStatusPlano').innerHTML = ativa
+                    ? `✓ ${esc(me.plano.plano_nome)} até ${dataBr(me.plano.fim_em)}`
+                    : '⚠ Sem plano ativo';
+                if (me.stats) {
+                    const pend = +me.stats.pendentes;
+                    const badgeP = document.getElementById('badgePedidos');
+                    badgeP.style.display = pend ? '' : 'none'; badgeP.textContent = pend;
+                }
+                mudarAba('resumo');
+            } catch (e) {
+                localStorage.removeItem('eb_loja_token');
+                document.getElementById('telaAuth').style.display = '';
+                document.getElementById('telaPainel').style.display = 'none';
+                document.getElementById('loErro').textContent = e.message;
+                document.getElementById('loErro').style.display = '';
+            }
+        }
+
+        function mudarAba(aba) {
+            abaAtual = aba;
+            document.querySelectorAll('.lateral .nav-item[data-aba]').forEach(a => a.classList.toggle('ativo', a.dataset.aba === aba));
+            document.querySelectorAll('.aba').forEach(s => s.classList.toggle('ativa', s.id === 'aba-' + aba));
+            if (aba === 'resumo') carregarResumo();
+            if (aba === 'pedidos') carregarPedidos();
+            if (aba === 'produtos') carregarProdutos();
+            if (aba === 'cursos') carregarCursos();
+            if (aba === 'inscricoes') carregarInscricoes();
+            if (aba === 'plano') carregarPlano();
+            if (aba === 'loja') preencherFormLoja();
+        }
+
+        /* ==================== RESUMO ==================== */
+        async function carregarResumo() {
+            me = await apiLoja('/api/lojas/me');
+            const s = me.stats || {};
+            document.getElementById('statsResumo').innerHTML = `
+                <div class="card stat-card"><div class="v ouro-txt">${real(s.receita || 0)}</div><div class="k">vendas confirmadas</div></div>
+                <div class="card stat-card"><div class="v">${s.pagos || 0}</div><div class="k">pedidos pagos</div></div>
+                <div class="card stat-card"><div class="v" style="color:var(--ouro)">${s.pendentes || 0}</div><div class="k">aguardando pagamento</div></div>
+                <div class="card stat-card"><div class="v">${me.uso.produtos}</div><div class="k">produtos cadastrados</div></div>
+                <div class="card stat-card"><div class="v">${me.uso.cursos}</div><div class="k">cursos criados</div></div>`;
+            const semPix = !me.loja.pix_chave && !me.loja.mp_token;
+            const temMp = !!me.loja.mp_token;
+            document.getElementById('alertaPix').innerHTML = semPix
+                ? `<div class="card" style="border-color:rgba(231,76,60,.5)"><b>⚠ Configure seu recebimento</b><p class="suave" style="font-size:.86rem;margin-top:.4rem">Sem chave PIX (ou token Mercado Pago) seus clientes não conseguem pagar. Configure em <a style="color:var(--ouro);cursor:pointer" onclick="mudarAba('loja')">Minha Loja → Recebimentos</a>.</p></div>`
+                : `<div class="card" style="border-color:${temMp ? 'rgba(46,204,113,.5)' : 'rgba(245,176,65,.4)'}">
+                    <b>${temPxMsg()}</b>
+                    <p class="suave" style="font-size:.86rem;margin-top:.4rem">${temMp
+                        ? '⚡ Pagamentos confirmados AUTOMATICAMENTE pelo Mercado Pago — sem precisar conferir comprovantes.'
+                        : 'O cliente paga direto na sua chave e envia o E2E do comprovante; você confirma com 1 clique na aba Pedidos. Para confirmação 100% automática, configure o token do Mercado Pago em Minha Loja.'}</p>
+                </div>`;
+            const pedidos = await apiLoja('/api/lojas/me/pedidos');
+            document.getElementById('ultimosPedidos').innerHTML = pedidos.slice(0, 4).map(p => `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.6rem 0;border-bottom:1px solid rgba(45,41,38,.5);font-size:.9rem">
+                    <div><b>${esc(p.codigo)}</b> · ${esc(p.cliente_nome)}<div class="suave" style="font-size:.76rem">${dataBr(p.criado_em, true)}</div></div>
+                    <div style="text-align:right"><b class="ouro-txt">${real(p.total)}</b><br>${badgeStatus(p.status)}</div>
+                </div>`).join('') || '<div class="vazio" style="padding:1.4rem"><div class="icone">📦</div>Nenhum pedido ainda.</div>';
+        }
+        function temPxMsg() { return me.loja.mp_token ? '⚡ Validação automática ATIVA (Mercado Pago)' : '💸 Recebendo via chave PIX direta'; }
+
+        function badgeStatus(s) {
+            const mapa = {
+                pendente: '<span class="badge badge-cinza">⏳ aguardando PIX</span>',
+                verificando: '<span class="badge badge-ouro">🔍 comprovante recebido</span>',
+                pago: '<span class="badge badge-verde">✓ pago</span>',
+                enviado: '<span class="badge badge-azul">→ enviado</span>',
+                entregue: '<span class="badge badge-verde">✓ entregue</span>',
+                cancelado: '<span class="badge badge-vermelho">✕ cancelado</span>',
+                cancelada: '<span class="badge badge-vermelho">✕ cancelada</span>'
+            };
+            return mapa[s] || `<span class="badge badge-cinza">${esc(s)}</span>`;
+        }
+
+        /* ==================== PEDIDOS ==================== */
+        async function carregarPedidos() {
+            const pedidos = await apiLoja('/api/lojas/me/pedidos');
+            document.getElementById('tabelaPedidos').innerHTML = pedidos.length ? `
+                <table class="tabela">
+                    <thead><tr><th>Pedido</th><th>Cliente</th><th>Itens</th><th>Total</th><th>Status</th><th>Comprovante</th><th>Ações</th></tr></thead>
+                    <tbody>${pedidos.map(p => `
+                        <tr>
+                            <td><b>${esc(p.codigo)}</b><div class="suave" style="font-size:.72rem">${dataBr(p.criado_em, true)}</div></td>
+                            <td>${esc(p.cliente_nome)}<div class="suave" style="font-size:.72rem">${esc(p.cliente_whatsapp || '')}</div></td>
+                            <td style="font-size:.8rem">${(p.itens || []).map(i => `${i.qtd}× ${esc(i.nome)}`).join('<br>')}</td>
+                            <td><b>${real(p.total)}</b></td>
+                            <td>${badgeStatus(p.status)}</td>
+                            <td style="font-size:.7rem;font-family:monospace">${p.e2e_id ? esc(p.e2e_id) : '<span class="suave">—</span>'}</td>
+                            <td style="white-space:nowrap">
+                                ${['pendente', 'verificando'].includes(p.status) ? `<button class="btn btn-sm btn-verde" onclick="confirmarPedido(${p.id})" title="${p.status === 'verificando' ? 'Conferir E2E no banco e confirmar' : 'Confirmar recebimento'}">✓ Confirmar</button>` : ''}
+                                ${p.status === 'pago' ? `<button class="btn btn-sm" onclick="marcarPedido(${p.id},'enviado')">→ Enviar</button>` : ''}
+                                ${['pago', 'enviado'].includes(p.status) ? `<button class="btn btn-sm btn-ghost" onclick="marcarPedido(${p.id},'entregue')">✓ Entregue</button>` : ''}
+                                ${['pendente', 'verificando'].includes(p.status) ? `<button class="btn btn-sm btn-vermelho" onclick="cancelarPedido(${p.id})">✕</button>` : ''}
+                            </td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>` : '<div class="vazio"><div class="icone">📦</div>Nenhum pedido ainda — divulgue sua loja!</div>';
+        }
+
+        async function confirmarPedido(id) {
+            if (!confirm('Confirme que recebeu o PIX deste pedido no seu banco (confira o valor e o E2E). Continuar?')) return;
+            try { await apiLoja(`/api/lojas/me/pedidos/${id}/confirmar`, { method: 'POST' }); toast('Pedido confirmado!', 'sucesso'); carregarPedidos(); } catch (e) { toast(e.message, 'erro'); }
+        }
+        async function marcarPedido(id, acao) {
+            try { await apiLoja(`/api/lojas/me/pedidos/${id}/${acao}`, { method: 'POST' }); toast('Pedido atualizado!', 'sucesso'); carregarPedidos(); } catch (e) { toast(e.message, 'erro'); }
+        }
+        async function cancelarPedido(id) {
+            if (!confirm('Cancelar este pedido?')) return;
+            try { await apiLoja(`/api/lojas/me/pedidos/${id}/cancelar`, { method: 'POST' }); toast('Pedido cancelado.', ''); carregarPedidos(); } catch (e) { toast(e.message, 'erro'); }
+        }
+
+        /* ==================== PRODUTOS ==================== */
+        async function carregarProdutos() {
+            const produtos = await apiLoja('/api/lojas/me/produtos');
+            const limite = me.plano ? me.plano.max_produtos : 0;
+            document.getElementById('usoProdutos').textContent = `${produtos.length} de ${limite === 9999 ? '∞' : limite} produtos do plano ${me.plano ? me.plano.plano_nome : '—'}`;
+            document.getElementById('tabelaProdutos').innerHTML = produtos.length ? `
+                <table class="tabela">
+                    <thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Ativo</th><th>Ações</th></tr></thead>
+                    <tbody>${produtos.map(p => `
+                        <tr>
+                            <td><b>${esc(p.nome)}</b><div class="suave" style="font-size:.72rem;max-width:260px">${esc((p.descricao || '').slice(0, 80))}</div></td>
+                            <td><span class="badge badge-cinza">${esc(p.categoria || 'Geral')}</span></td>
+                            <td><b class="ouro-txt">${real(p.preco_promocao || p.preco)}</b>${p.preco_promocao ? `<div class="suave" style="font-size:.72rem;text-decoration:line-through">${real(p.preco)}</div>` : ''}</td>
+                            <td>${p.estoque}</td>
+                            <td>${p.ativo ? '<span class="badge badge-verde">na vitrine</span>' : '<span class="badge badge-cinza">oculto</span>'}</td>
+                            <td style="white-space:nowrap">
+                                <button class="btn btn-sm btn-ghost" onclick='abrirProduto(${JSON.stringify(p)})'>✎ Editar</button>
+                                <button class="btn btn-sm btn-vermelho" onclick="excluirProduto(${p.id})">🗑</button>
+                            </td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>` : '<div class="vazio"><div class="icone">🛍️</div>Nenhum produto. Clique em "＋ Novo produto".</div>';
+        }
+
+        function abrirProduto(p) {
+            p = p || {};
+            const f = document.createElement('div');
+            f.className = 'modal-fundo aberto'; f.id = 'modalProd';
+            f.innerHTML = `<div class="modal">
+                <div class="modal-topo"><h3>${p.id ? 'Editar produto' : 'Novo produto'}</h3><button class="fechar-modal" onclick="document.getElementById('modalProd').remove()">✕</button></div>
+                <div class="campo"><label>Nome *</label><input id="pNome" value="${esc(p.nome || '')}"></div>
+                <div class="campo"><label>Descrição</label><textarea id="pDesc" rows="3">${esc(p.descricao || '')}</textarea></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">
+                    <div class="campo"><label>Categoria</label><input id="pCat" value="${esc(p.categoria || 'Geral')}" list="catsExistentes"><datalist id="catsExistentes"></datalist></div>
+                    <div class="campo"><label>Estoque</label><input id="pEst" type="number" min="0" value="${p.estoque ?? 10}"></div>
+                    <div class="campo"><label>Preço (R$) *</label><input id="pPreco" type="number" step="0.01" min="0.01" value="${p.preco || ''}"></div>
+                    <div class="campo"><label>Preço promocional</label><input id="pPromo" type="number" step="0.01" min="0" value="${p.preco_promocao || ''}" placeholder="opcional"></div>
+                </div>
+                <div class="campo"><label>Imagem (URL)</label><input id="pImg" value="${esc(p.imagem_url || '')}" placeholder="https://…"></div>
+                <button class="btn btn-bloco btn-lg" onclick="salvarProduto(${p.id || 0})">${p.id ? 'Salvar' : 'Cadastrar produto'}</button>
+            </div>`;
+            document.body.appendChild(f);
+        }
+
+        async function salvarProduto(id) {
+            const corpo = {
+                nome: document.getElementById('pNome').value.trim(),
+                descricao: document.getElementById('pDesc').value.trim(),
+                categoria: document.getElementById('pCat').value.trim() || 'Geral',
+                estoque: document.getElementById('pEst').value,
+                preco: document.getElementById('pPreco').value,
+                preco_promocao: document.getElementById('pPromo').value,
+                imagem_url: document.getElementById('pImg').value.trim(),
+                ativo: true
+            };
+            if (!corpo.nome || !(Number(corpo.preco) > 0)) { toast('Nome e preço são obrigatórios.', 'erro'); return; }
+            try {
+                if (id) await apiLoja(`/api/lojas/me/produtos/${id}`, { method: 'PUT', body: JSON.stringify(corpo) });
+                else await apiLoja('/api/lojas/me/produtos', { method: 'POST', body: JSON.stringify(corpo) });
+                document.getElementById('modalProd').remove();
+                toast('Produto salvo!', 'sucesso');
+                carregarProdutos();
+            } catch (e) { toast(e.message, 'erro'); }
+        }
+
+        async function excluirProduto(id) {
+            if (!confirm('Excluir este produto?')) return;
+            try { await apiLoja(`/api/lojas/me/produtos/${id}`, { method: 'DELETE' }); toast('Produto excluído.', ''); carregarProdutos(); } catch (e) { toast(e.message, 'erro'); }
+        }
+
+        /* ==================== CURSOS ==================== */
+        async function carregarCursos() {
+            document.getElementById('editorCurso').style.display = 'none';
+            document.getElementById('listaCursos').style.display = '';
+            const cursos = await apiLoja('/api/lojas/me/cursos');
+            const limite = me.plano ? me.plano.max_cursos : 0;
+            document.getElementById('usoCursos').textContent = `${cursos.length} de ${limite === 9999 ? '∞' : limite} cursos do plano ${me.plano ? me.plano.plano_nome : '—'}`;
+            document.getElementById('listaCursos').innerHTML = cursos.length ? cursos.map(c => `
+                <div class="grade-curso">
+                    <div style="display:flex;justify-content:space-between;align-items:start;gap:1rem;flex-wrap:wrap">
+                        <div>
+                            <div style="font-weight:800;font-size:1.05rem">${esc(c.titulo)}</div>
+                            <div class="suave" style="font-size:.8rem;margin:.3rem 0 .5rem">
+                                ${c.publicado ? '<span class="badge badge-verde">publicado</span>' : '<span class="badge badge-cinza">rascunho</span>'}
+                                <span class="badge badge-cinza">${c.total_aulas} aulas</span>
+                                <span class="badge badge-cinza">${c.total_alunos} alunos</span>
+                                <span class="badge badge-ouro">${real(c.preco)}</span>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                            <button class="btn btn-sm" onclick="abrirEditorCurso(${c.id})">📚 Módulos e aulas</button>
+                            <button class="btn btn-sm btn-ghost" onclick='abrirCurso(${JSON.stringify(c)})'>✎ Editar</button>
+                            <button class="btn btn-sm btn-vermelho" onclick="excluirCurso(${c.id})">🗑</button>
+                        </div>
+                    </div>
+                </div>`).join('') : '<div class="vazio"><div class="icone">🎓</div>Nenhum curso. Clique em "＋ Novo curso".</div>';
+        }
+
+        function abrirCurso(c) {
+            c = c || {};
+            const f = document.createElement('div');
+            f.className = 'modal-fundo aberto'; f.id = 'modalCurso';
+            f.innerHTML = `<div class="modal">
+                <div class="modal-topo"><h3>${c.id ? 'Editar curso' : 'Novo curso'}</h3><button class="fechar-modal" onclick="document.getElementById('modalCurso').remove()">✕</button></div>
+                <div class="campo"><label>Título *</label><input id="cuTitulo" value="${esc(c.titulo || '')}"></div>
+                <div class="campo"><label>Descrição</label><textarea id="cuDesc" rows="3">${esc(c.descricao || '')}</textarea></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">
+                    <div class="campo"><label>Preço (R$) *</label><input id="cuPreco" type="number" step="0.01" min="0" value="${c.preco ?? ''}"><div class="dica">0 = curso gratuito</div></div>
+                    <div class="campo"><label>Carga horária (h)</label><input id="cuCh" type="number" min="1" value="${c.carga_horaria ?? 10}"></div>
+                    <div class="campo"><label>Nível</label><select id="cuNivel">
+                        ${['Iniciante', 'Intermediário', 'Avançado', 'Completo'].map(n => `<option ${c.nivel === n ? 'selected' : ''}>${n}</option>`).join('')}
+                    </select></div>
+                    <div class="campo"><label>Professor</label><input id="cuProf" value="${esc(c.professor || '')}"></div>
+                </div>
+                <div class="campo"><label>Imagem de capa (URL)</label><input id="cuCapa" value="${esc(c.capa_url || '')}"></div>
+                <label style="display:flex;gap:.6rem;align-items:center;font-size:.9rem;margin:.4rem 0 1.2rem;cursor:pointer">
+                    <input type="checkbox" id="cuPub" ${c.publicado ? 'checked' : ''} style="width:auto"> Publicar na vitrine
+                </label>
+                <button class="btn btn-bloco btn-lg" onclick="salvarCurso(${c.id || 0})">${c.id ? 'Salvar' : 'Criar curso'}</button>
+            </div>`;
+            document.body.appendChild(f);
+        }
+
+        async function salvarCurso(id) {
+            const corpo = {
+                titulo: document.getElementById('cuTitulo').value.trim(),
+                descricao: document.getElementById('cuDesc').value.trim(),
+                preco: document.getElementById('cuPreco').value,
+                carga_horaria: document.getElementById('cuCh').value,
+                nivel: document.getElementById('cuNivel').value,
+                professor: document.getElementById('cuProf').value.trim(),
+                capa_url: document.getElementById('cuCapa').value.trim(),
+                publicado: document.getElementById('cuPub').checked
+            };
+            if (!corpo.titulo) { toast('Informe o título.', 'erro'); return; }
+            try {
+                if (id) await apiLoja(`/api/lojas/me/cursos/${id}`, { method: 'PUT', body: JSON.stringify(corpo) });
+                else await apiLoja('/api/lojas/me/cursos', { method: 'POST', body: JSON.stringify(corpo) });
+                document.getElementById('modalCurso').remove();
+                toast('Curso salvo!', 'sucesso');
+                carregarCursos();
+            } catch (e) { toast(e.message, 'erro'); }
+        }
+
+        async function excluirCurso(id) {
+            if (!confirm('Excluir o curso e TODAS as aulas e inscrições dele?')) return;
+            try { await apiLoja(`/api/lojas/me/cursos/${id}`, { method: 'DELETE' }); toast('Curso excluído.', ''); carregarCursos(); } catch (e) { toast(e.message, 'erro'); }
+        }
+
+        /* ---------- editor de módulos/aulas ---------- */
+        let cursoEditando = null;
+        async function abrirEditorCurso(cursoId) {
+            try {
+                cursoEditando = await apiLoja(`/api/lojas/me/cursos/${cursoId}/estrutura`);
+                document.getElementById('listaCursos').style.display = 'none';
+                const editor = document.getElementById('editorCurso');
+                editor.style.display = '';
+                desenharEditor();
+            } catch (e) { toast(e.message, 'erro'); }
+        }
+
+        function desenharEditor() {
+            const { curso, modulos, aulas } = cursoEditando;
+            const semModulo = aulas.filter(a => !a.modulo_id);
+            document.getElementById('editorCurso').innerHTML = `
+                <button class="btn btn-ghost btn-sm" onclick="carregarCursos()">← Voltar aos cursos</button>
+                <div class="card" style="margin-top:1rem">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+                        <div>
+                            <h3>📚 ${esc(curso.titulo)}</h3>
+                            <p class="suave" style="font-size:.85rem">${aulas.length} aulas · ${modulos.length} módulos</p>
+                        </div>
+                        <button class="btn" onclick="abrirModulo()">＋ Novo módulo</button>
+                    </div>
+                </div>
+                ${modulos.map(m => `
+                    <div class="grade-curso">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:.8rem">
+                            <b>📁 ${esc(m.titulo)}</b>
+                            <div style="display:flex;gap:.5rem">
+                                <button class="btn btn-sm btn-ghost" onclick="abrirAula(null, ${m.id})">＋ Aula</button>
+                                <button class="btn btn-sm btn-vermelho" onclick="excluirModulo(${m.id})">🗑</button>
+                            </div>
+                        </div>
+                        ${aulas.filter(a => a.modulo_id === m.id).map(desenhaAulaEdit).join('')}
+                    </div>`).join('')}
+                ${semModulo.length ? `<div class="grade-curso"><b>📁 Aulas sem módulo</b>${semModulo.map(desenhaAulaEdit).join('')}</div>` : ''}
+                <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+                    <span class="suave" style="font-size:.88rem">Aula fora de módulo (aparece como "avulsa"):</span>
+                    <button class="btn btn-outline btn-sm" onclick="abrirAula(null, null)">＋ Aula avulsa</button>
+                </div>`;
+        }
+
+        function desenhaAulaEdit(a) {
+            const ic = a.tipo === 'live' ? 'live' : a.tipo === 'texto' ? 'texto' : '';
+            const icone = a.tipo === 'live' ? '🔴' : a.tipo === 'texto' ? '📄' : '▶';
+            return `
+            <div class="aula-item-edit">
+                <span class="ic ${ic}">${icone}</span>
+                <div style="flex:1;min-width:0">
+                    <div>${esc(a.titulo)}</div>
+                    <div class="suave" style="font-size:.72rem">
+                        ${a.tipo === 'live' ? (a.ao_vivo_em ? '🗓 ' + dataBr(a.ao_vivo_em, true) : 'live sem data') : `${a.duracao_min} min`}
+                        ${a.tipo === 'live' && a.ao_vivo_status === 'ao_vivo' ? ' <span class="badge badge-vermelho pulsando" style="font-size:.6rem">● NO AR</span>' : ''}
+                    </div>
+                </div>
+                ${a.tipo === 'live' ? `
+                    ${a.ao_vivo_status === 'ao_vivo'
+                        ? `<button class="btn btn-sm btn-vermelho" onclick="liveStatus(${a.id},'encerrada')">■ Encerrar</button>`
+                        : `<button class="btn btn-sm btn-verde" onclick="liveStatus(${a.id},'ao_vivo')">● Entrar no ar</button>`}` : ''}
+                <button class="btn btn-sm btn-ghost" onclick='abrirAula(${JSON.stringify(a).replace(/'/g, "&#39;")}, null)'>✎</button>
+                <button class="btn btn-sm btn-vermelho" onclick="excluirAula(${a.id})">🗑</button>
+            </div>`;
+        }
+
+        function abrirModulo() {
+            const t = prompt('Título do novo módulo:');
+            if (!t) return;
+            apiLoja(`/api/lojas/me/cursos/${cursoEditando.curso.id}/modulos`, { method: 'POST', body: JSON.stringify({ titulo: t }) })
+                .then(() => { toast('Módulo criado!', 'sucesso'); abrirEditorCurso(cursoEditando.curso.id); })
+                .catch(e => toast(e.message, 'erro'));
+        }
+
+        async function excluirModulo(id) {
+            if (!confirm('Excluir o módulo e suas aulas?')) return;
+            try { await apiLoja(`/api/lojas/me/modulos/${id}`, { method: 'DELETE' }); abrirEditorCurso(cursoEditando.curso.id); } catch (e) { toast(e.message, 'erro'); }
+        }
+
+        function abrirAula(a, moduloId) {
+            a = a || {};
+            window.__moduloAlvo = a.modulo_id || moduloId || null;
+            const f = document.createElement('div');
+            f.className = 'modal-fundo aberto'; f.id = 'modalAula';
+            f.innerHTML = `<div class="modal">
+                <div class="modal-topo"><h3>${a.id ? 'Editar aula' : 'Nova aula'}</h3><button class="fechar-modal" onclick="document.getElementById('modalAula').remove()">✕</button></div>
+                <div class="campo"><label>Título *</label><input id="aTitulo" value="${esc(a.titulo || '')}"></div>
+                <div class="campo"><label>Tipo</label>
+                    <select id="aTipo" onchange="document.getElementById('zonaLive').style.display=this.value==='live'?'':'none';document.getElementById('zonaTexto').style.display=this.value==='texto'?'':'none';document.getElementById('zonaUrl').style.display=this.value==='texto'?'none':''">
+                        <option value="video" ${a.tipo === 'video' ? 'selected' : ''}>🎬 Vídeo gravado (YouTube)</option>
+                        <option value="live" ${a.tipo === 'live' ? 'selected' : ''}>🔴 Aula ao vivo</option>
+                        <option value="texto" ${a.tipo === 'texto' ? 'selected' : ''}>📄 Texto / material</option>
+                    </select>
+                </div>
+                <div class="campo" id="zonaUrl"><label>Link do vídeo ${a.tipo === 'texto' ? '' : '*'}</label><input id="aUrl" value="${esc(a.url || '')}" placeholder="https://www.youtube.com/watch?v=…"><div class="dica">Para aula ao vivo: cole o link da transmissão (YouTube Live, por exemplo). O vídeo aparece aqui na hora certa.</div></div>
+                <div class="campo" id="zonaLive" style="display:${a.tipo === 'live' ? '' : 'none'}"><label>Data e hora da transmissão</label><input id="aLive" type="datetime-local" value="${a.ao_vivo_em ? String(a.ao_vivo_em).slice(0, 16) : ''}"></div>
+                <div class="campo" id="zonaTexto" style="display:${a.tipo === 'texto' ? '' : 'none'}"><label>Conteúdo em texto</label><textarea id="aTexto" rows="4">${esc(a.texto || '')}</textarea></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">
+                    <div class="campo"><label>Duração (min)</label><input id="aDur" type="number" min="1" value="${a.duracao_min ?? 10}"></div>
+                    <div class="campo"><label>Ordem</label><input id="aOrd" type="number" value="${a.ordem ?? 99}"></div>
+                </div>
+                <button class="btn btn-bloco btn-lg" onclick="salvarAula(${a.id || 0})">${a.id ? 'Salvar aula' : 'Adicionar aula'}</button>
+            </div>`;
+            document.body.appendChild(f);
+        }
+
+        async function salvarAula(id) {
+            const corpo = {
+                curso_id: cursoEditando.curso.id,
+                modulo_id: id ? (cursoEditando.aulas.find(a => a.id === id) || {}).modulo_id : window.__moduloAlvo,
+                titulo: document.getElementById('aTitulo').value.trim(),
+                tipo: document.getElementById('aTipo').value,
+                url: document.getElementById('aUrl') ? document.getElementById('aUrl').value.trim() : null,
+                texto: document.getElementById('aTexto') ? document.getElementById('aTexto').value : null,
+                duracao_min: document.getElementById('aDur').value,
+                ao_vivo_em: document.getElementById('aLive') && document.getElementById('aLive').value ? new Date(document.getElementById('aLive').value).toISOString() : null,
+                ordem: document.getElementById('aOrd').value
+            };
+            if (!corpo.titulo) { toast('Informe o título.', 'erro'); return; }
+            if (corpo.tipo !== 'texto' && !corpo.url) { toast('Cole o link da aula (YouTube).', 'erro'); return; }
+            try {
+                if (id) await apiLoja(`/api/lojas/me/aulas/${id}`, { method: 'PUT', body: JSON.stringify(corpo) });
+                else await apiLoja('/api/lojas/me/aulas', { method: 'POST', body: JSON.stringify(corpo) });
+                document.getElementById('modalAula').remove();
+                toast('Aula salva!', 'sucesso');
+                abrirEditorCurso(cursoEditando.curso.id);
+            } catch (e) { toast(e.message, 'erro'); }
+        }
+
+        async function excluirAula(id) {
+            if (!confirm('Excluir esta aula?')) return;
+            try { await apiLoja(`/api/lojas/me/aulas/${id}`, { method: 'DELETE' }); abrirEditorCurso(cursoEditando.curso.id); } catch (e) { toast(e.message, 'erro'); }
+        }
+
+        async function liveStatus(aulaId, status) {
+            const msg = status === 'ao_vivo' ? 'Entrar no ar agora? A aula abre para os alunos.' : 'Encerrar a transmissão?';
+            if (!confirm(msg)) return;
+            try { await apiLoja(`/api/lojas/me/aulas/${aulaId}/live`, { method: 'POST', body: JSON.stringify({ status }) }); toast(status === 'ao_vivo' ? '🔴 Você está no ar!' : 'Transmissão encerrada.', 'sucesso'); abrirEditorCurso(cursoEditando.curso.id); } catch (e) { toast(e.message, 'erro'); }
+        }
+
+        /* ==================== INSCRIÇÕES ==================== */
+        async function carregarInscricoes() {
+            const insc = await apiLoja('/api/lojas/me/inscricoes');
+            const pend = insc.filter(i => ['pendente', 'verificando'].includes(i.status)).length;
+            const badge = document.getElementById('badgeInsc');
+            badge.style.display = pend ? '' : 'none'; badge.textContent = pend;
+            document.getElementById('tabelaInscricoes').innerHTML = insc.length ? `
+                <table class="tabela">
+                    <thead><tr><th>Aluno</th><th>Curso</th><th>Valor</th><th>Status</th><th>Comprovante</th><th>Ações</th></tr></thead>
+                    <tbody>${insc.map(i => `
+                        <tr>
+                            <td><b>${esc(i.aluno_nome)}</b><div class="suave" style="font-size:.72rem">${esc(i.aluno_email)}</div></td>
+                            <td>${esc(i.curso_titulo)}</td>
+                            <td><b>${real(i.valor)}</b></td>
+                            <td>${badgeStatus(i.status)}</td>
+                            <td style="font-size:.7rem;font-family:monospace">${i.e2e_id ? esc(i.e2e_id) : '—'}</td>
+                            <td style="white-space:nowrap">
+                                ${['pendente', 'verificando'].includes(i.status) ? `<button class="btn btn-sm btn-verde" onclick="confirmarInsc(${i.id})">✓ Confirmar</button>` : ''}
+                                ${['pendente', 'verificando'].includes(i.status) ? `<button class="btn btn-sm btn-vermelho" onclick="cancelarInsc(${i.id})">✕</button>` : ''}
+                            </td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>` : '<div class="vazio"><div class="icone">👥</div>Nenhum aluno inscrito ainda.</div>';
+        }
+
+        async function confirmarInsc(id) {
+            if (!confirm('Confirmar que recebeu o PIX da inscrição?')) return;
+            try { await apiLoja(`/api/lojas/me/inscricoes/${id}/confirmar`, { method: 'POST' }); toast('Inscrição confirmada!', 'sucesso'); carregarInscricoes(); } catch (e) { toast(e.message, 'erro'); }
+        }
+        async function cancelarInsc(id) {
+            if (!confirm('Cancelar esta inscrição?')) return;
+            try { await apiLoja(`/api/lojas/me/inscricoes/${id}/cancelar`, { method: 'POST' }); carregarInscricoes(); } catch (e) { toast(e.message, 'erro'); }
+        }
+
+        /* ==================== PLANO ==================== */
+        async function carregarPlano() {
+            const [planos, mensalidades] = await Promise.all([
+                api('/api/lojas/planos'),
+                apiLoja('/api/lojas/me/mensalidades')
+            ]);
+            me = await apiLoja('/api/lojas/me');
+            const ativa = me.assinatura_ativa;
+
+            document.getElementById('statusPlanoBox').innerHTML = ativa
+                ? `<div class="card" style="border-color:rgba(46,204,113,.5);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+                    <div><b style="color:var(--verde)">✓ Plano ${esc(me.plano.plano_nome)} ativo</b><p class="suave" style="font-size:.86rem;margin-top:.3rem">Válido até ${dataBr(me.plano.fim_em)} · ${me.plano.max_produtos === 9999 ? 'produtos ilimitados' : me.plano.max_produtos + ' produtos'} · ${me.plano.max_cursos === 9999 ? 'cursos ilimitados' : me.plano.max_cursos + ' cursos'}</p></div>
+                    <span class="badge badge-verde">loja na vitrine</span>
+                </div>`
+                : `<div class="sem-plano"><b>⚠ Sua loja não está na vitrine</b><p class="suave" style="font-size:.88rem;margin-top:.4rem">Escolha um plano abaixo e pague a mensalidade via PIX para publicar seus produtos e cursos.</p></div>`;
+
+            document.getElementById('gridPlanos').innerHTML = planos.map(p => `
+                <div class="card plano-card ${p.destaque ? 'recomendado' : ''}">
+                    ${p.destaque ? '<span class="faixa-rec selo-oficial">MAIS POPULAR</span>' : ''}
+                    <h3>${esc(p.nome)}</h3>
+                    <p class="suave" style="font-size:.84rem;min-height:2.6em;margin:.4rem 0 .8rem">${esc(p.descricao || '')}</p>
+                    <div style="font-size:1.9rem;font-weight:800" class="ouro-txt">${real(p.preco_mensal)}<span style="font-size:.85rem;font-weight:600">/mês</span></div>
+                    <ul style="list-style:none;margin:.9rem 0 1.2rem;font-size:.86rem;color:var(--texto-suave)">
+                        <li style="padding:.2rem 0">🛍️ ${p.max_produtos >= 9999 ? 'Produtos ilimitados' : 'Até ' + p.max_produtos + ' produtos'}</li>
+                        <li style="padding:.2rem 0">🎓 ${p.max_cursos >= 9999 ? 'Cursos ilimitados' : 'Até ' + p.max_cursos + ' cursos'}</li>
+                        <li style="padding:.2rem 0">💸 Cliente paga via PIX direto pra você</li>
+                    </ul>
+                    <button class="btn ${p.destaque ? '' : 'btn-outline'} btn-bloco" onclick="assinarPlano(${p.id}, '${esc(p.nome)}', ${Number(p.preco_mensal)})">${ativa && me.plano.plano_nome === p.nome ? 'Renovar plano' : 'Assinar'}</button>
+                </div>`).join('');
+
+            document.getElementById('tabelaMensalidades').innerHTML = mensalidades.length ? `
+                <table class="tabela">
+                    <thead><tr><th>Data</th><th>Plano</th><th>Valor</th><th>Status</th><th>Pago em</th></tr></thead>
+                    <tbody>${mensalidades.map(m => `
+                        <tr>
+                            <td>${dataBr(m.criado_em)}</td><td>${esc(m.plano_nome || '—')}</td>
+                            <td><b>${real(m.valor)}</b></td><td>${badgeStatus(m.status)}</td><td>${m.pago_em ? dataBr(m.pago_em, true) : '—'}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>` : '<div class="vazio"><div class="icone">💳</div>Nenhuma mensalidade ainda.</div>';
+        }
+
+        async function assinarPlano(planoId, planoNome, preco) {
+            if (!confirm(`Assinar o plano "${planoNome}" por ${real(preco)}/mês? A mensalidade é paga via PIX para a plataforma.`)) return;
+            try {
+                const r = await apiLoja('/api/lojas/me/assinar', { method: 'POST', body: JSON.stringify({ plano_id: planoId }) });
+                iniciarCheckoutPix({
+                    titulo: 'Mensalidade — Plano ' + planoNome,
+                    subtitulo: 'Sua loja no ar por mais 30 dias',
+                    valor: r.mensalidade.valor,
+                    pagamento: r.pagamento,
+                    msgPago: 'Mensalidade confirmada! Sua loja já está ativa na vitrine.',
+                    acaoFechar: `location.reload()`
+                });
+            } catch (e) { toast(e.message, 'erro'); }
+        }
+
+        /* ==================== MINHA LOJA ==================== */
+        function preencherFormLoja() {
+            const l = me.loja;
+            document.getElementById('fNome').value = l.nome || '';
+            document.getElementById('fDescricao').value = l.descricao || '';
+            document.getElementById('fCategoria').value = l.categoria || '';
+            document.getElementById('fLogo').value = l.logo_url || '';
+            document.getElementById('fCapa').value = l.capa_url || '';
+            document.getElementById('fZap').value = l.whatsapp || '';
+            document.getElementById('fInsta').value = l.instagram || '';
+            document.getElementById('fEndereco').value = l.endereco || '';
+            document.getElementById('fPix').value = l.pix_chave || '';
+            document.getElementById('fPixNome').value = l.pix_nome || '';
+            document.getElementById('fPixCidade').value = l.pix_cidade || '';
+            document.getElementById('fMpToken').value = l.mp_token || '';
+            document.getElementById('fSenha').value = '';
+        }
+
+        async function salvarLoja() {
+            const corpo = {
+                nome: document.getElementById('fNome').value.trim(),
+                descricao: document.getElementById('fDescricao').value.trim(),
+                categoria: document.getElementById('fCategoria').value.trim(),
+                logo_url: document.getElementById('fLogo').value.trim(),
+                capa_url: document.getElementById('fCapa').value.trim(),
+                whatsapp: document.getElementById('fZap').value.trim(),
+                instagram: document.getElementById('fInsta').value.trim(),
+                endereco: document.getElementById('fEndereco').value.trim(),
+                pix_chave: document.getElementById('fPix').value.trim(),
+                pix_nome: document.getElementById('fPixNome').value.trim(),
+                pix_cidade: document.getElementById('fPixCidade').value.trim(),
+                mp_token: document.getElementById('fMpToken').value.trim()
+            };
+            const senha = document.getElementById('fSenha').value;
+            if (senha) corpo.senha = senha;
+            try {
+                await apiLoja('/api/lojas/me', { method: 'PUT', body: JSON.stringify(corpo) });
+                toast('Dados da loja salvos!', 'sucesso');
+                me = await apiLoja('/api/lojas/me');
+            } catch (e) { toast(e.message, 'erro'); }
+        }
+
+        /* ==================== INIT ==================== */
+        document.getElementById('anoAtual').textContent = new Date().getFullYear();
+        if (token) entrarPainel();
+        else document.getElementById('telaAuth').style.display = '';
+    </script>
+</body>
+</html>

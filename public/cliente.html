@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Empório Barbe — Sua conta</title>
+    <meta name="description" content="Agende seu corte, acompanhe a fila em tempo real, assine um pacote e pague via PIX.">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <style>
+        /* ============================================================
+           EMPÓRIO BARBE — Área do cliente (branco · preto · dourado)
+           Mesmo layout da home: topo / seções / navegação inferior
+           ============================================================ */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        :root {
+            --ouro: #c9992e;
+            --ouro-claro: #e9cf8f;
+            --ouro-escuro: #a87b1f;
+            --grad-ouro: linear-gradient(135deg, #ecd27c 0%, #d2a52c 52%, #b98b1d 100%);
+            --ink: #131210;
+            --texto: #171511;
+            --texto-suave: #6f6a61;
+            --borda: #e8e4dc;
+            --card: #ffffff;
+            --faixa: #f7f5f0;
+            --verde: #1e9e5a;
+            --vermelho: #d64533;
+            --azul: #2f7fd0;
+        }
+
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #ffffff;
+            color: var(--texto);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: calc(96px + env(safe-area-inset-bottom));
+        }
+        img { max-width: 100%; display: block; }
+        a { color: inherit; text-decoration: none; }
+        button { font-family: inherit; }
+        input, select, textarea { font-family: inherit; }
+
+        .container { width: min(100% - 1.6rem, 1060px); margin-inline: auto; min-width: 0; }
+
+        /* ================= TOPO ================= */
+        .topo {
+            position: sticky; top: 0; z-index: 300;
+            background: rgba(255, 255, 255, .92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--borda);
+        }
+        .topo-inner {
+            width: min(100% - 1.6rem, 1060px);
+            margin-inline: auto;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 1rem; padding: .65rem 0;
+        }
+        .marca { display: flex; align-items: center; gap: .6rem; cursor: pointer; }
+        .marca:active { transform: scale(.98); }
+        .logo-icone {
+            width: 42px; height: 42px; border-radius: 14px; flex-shrink: 0;
+            background: var(--grad-ouro);
+            display: grid; place-items: center;
+            box-shadow: 0 6px 18px rgba(201, 153, 46, .35);
+        }
+        .logo-icone svg { width: 22px; height: 22px; }
+        .marca .nome { font-weight: 800; font-size: 1.18rem; letter-spacing: -.02em; color: var(--ink); line-height: 1.1; }
+        .marca .nome .ouro {
+            background: var(--grad-ouro);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .marca .sub { display: block; font-size: .62rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--texto-suave); }
+
+        .topo-acoes { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+        .chip-usuario {
+            display: inline-flex; align-items: center; gap: .5rem;
+            background: var(--faixa); border: 1px solid var(--borda);
+            border-radius: 999px; padding: .3rem .9rem .3rem .35rem;
+            font-weight: 700; font-size: .88rem; color: var(--ink);
+            max-width: 190px; cursor: pointer;
+        }
+        .chip-usuario .avatar {
+            width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+            background: var(--grad-ouro); color: #241a08;
+            display: grid; place-items: center; font-size: .8rem; font-weight: 800;
+        }
+        .chip-usuario span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .btn-entrar {
+            display: inline-flex; align-items: center; gap: .5rem;
+            background: var(--grad-ouro); color: #241a08;
+            padding: .62rem 1.5rem; border-radius: 999px;
+            font-weight: 800; font-size: .95rem; white-space: nowrap;
+            box-shadow: 0 4px 14px rgba(201, 153, 46, .3);
+            transition: transform .2s, box-shadow .2s;
+            cursor: pointer; border: none;
+        }
+        .btn-entrar:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(201, 153, 46, .42); }
+        .btn-entrar:active { transform: scale(.97); }
+        .btn-entrar svg { width: 16px; height: 16px; }
+
+        /* ================= CARROSSEL (foto inteira, sem corte) ================= */
+        .carrossel-wrap { padding-top: 1rem; }
+        .carrossel {
+            position: relative; overflow: hidden;
+            border-radius: 26px; background: var(--ink);
+            aspect-ratio: 4 / 3;
+            max-height: 540px; width: 100%;
+            box-shadow: 0 18px 44px rgba(19, 18, 16, .18);
+        }
+        @media (min-width: 720px) { .carrossel { aspect-ratio: 16 / 9; } }
+        .slide { position: absolute; inset: 0; opacity: 0; transition: opacity .55s ease; pointer-events: none; }
+        .slide.ativo { opacity: 1; pointer-events: auto; }
+        .slide .fundo {
+            position: absolute; inset: -30px;
+            background-size: cover; background-position: center;
+            filter: blur(22px) saturate(1.15) brightness(.85);
+        }
+        .slide .foto {
+            position: absolute; inset: 0;
+            width: 100%; height: 100%;
+            object-fit: contain;      /* foto INTEIRA, sem cortar */
+        }
+        .carrossel-seta {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 42px; height: 42px; border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, .5);
+            background: rgba(19, 18, 16, .45); color: #fff;
+            display: grid; place-items: center; cursor: pointer;
+            opacity: 0; transition: opacity .25s, background .25s; z-index: 5;
+        }
+        .carrossel:hover .carrossel-seta { opacity: 1; }
+        .carrossel-seta:hover { background: rgba(19, 18, 16, .75); }
+        .carrossel-seta.esq { left: 14px; }
+        .carrossel-seta.dir { right: 14px; }
+        .carrossel-seta svg { width: 18px; height: 18px; }
+        .carrossel-pontos {
+            position: absolute; bottom: 14px; left: 0; right: 0;
+            display: flex; justify-content: center; gap: .5rem; z-index: 5;
+        }
+        .ponto {
+            width: 8px; height: 8px; border-radius: 999px;
+            background: rgba(255, 255, 255, .45); border: none; cursor: pointer;
+            padding: 0; transition: .25s;
+        }
+        .ponto.ativo { background: var(--ouro-claro); width: 22px; }
+
+        /* botão sair — bem visível no topo */
+        .btn-sair-topo {
+            display: inline-flex; align-items: center; gap: .45rem;
+            background: #fff; color: var(--vermelho);
+            border: 1.8px solid rgba(214, 69, 51, .55);
+            padding: .55rem 1.15rem; border-radius: 999px;
+            font-weight: 800; font-size: .88rem; white-space: nowrap;
+            cursor: pointer; transition: .2s;
+        }
+        .btn-sair-topo:hover { background: rgba(214, 69, 51, .08); border-color: var(--vermelho); }
+        .btn-sair-topo:active { transform: scale(.97); }
+        .btn-sair-topo svg { width: 15px; height: 15px; }
+
+        /* ================= TELA DE LOGIN ================= */
+        .tela-login {
+            position: fixed; inset: 0; z-index: 500;
+            background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(201, 153, 46, .14), transparent 60%), #ffffff;
+            display: grid; place-items: center;
+            padding: 1.2rem; overflow-y: auto;
+        }
+        .tela-login[hidden] { display: none; }
+        .login-caixa {
+            width: min(100%, 430px);
+            background: var(--card);
+            border: 1px solid var(--borda);
+            border-radius: 28px;
+            padding: 2rem 1.7rem 1.8rem;
+            box-shadow: 0 24px 60px rgba(19, 18, 16, .14);
+            text-align: center;
+        }
+        .login-logo { display: grid; place-items: center; gap: .5rem; margin-bottom: 1.1rem; }
+        .login-logo .logo-icone { width: 62px; height: 62px; border-radius: 20px; margin: 0 auto; }
+        .login-logo .logo-icone svg { width: 30px; height: 30px; }
+        .login-logo h1 { font-size: 1.5rem; letter-spacing: -.02em; }
+        .login-logo h1 .ouro {
+            background: var(--grad-ouro); -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .login-logo p { font-size: .85rem; color: var(--texto-suave); }
+        .login-alterna {
+            display: grid; grid-template-columns: 1fr 1fr; gap: .35rem;
+            background: var(--faixa); border: 1px solid var(--borda);
+            border-radius: 999px; padding: .35rem; margin: 1.2rem 0 1.3rem;
+        }
+        .login-alterna button {
+            border: none; background: transparent; cursor: pointer;
+            padding: .55rem 1rem; border-radius: 999px;
+            font-weight: 800; font-size: .9rem; color: var(--texto-suave);
+            transition: .22s;
+        }
+        .login-alterna button.ativo {
+            background: var(--grad-ouro); color: #241a08;
+            box-shadow: 0 4px 14px rgba(201, 153, 46, .3);
+        }
+        .campo { margin-bottom: .85rem; text-align: left; }
+        .campo label { display: block; font-size: .82rem; font-weight: 700; color: var(--texto-suave); margin-bottom: .3rem; }
+        .campo input {
+            width: 100%; background: var(--faixa); border: 1.5px solid var(--borda);
+            border-radius: 16px; padding: .78rem 1rem; font-size: .95rem; color: var(--texto);
+            transition: border-color .25s, box-shadow .25s, background .25s;
+        }
+        .campo input:focus {
+            outline: none; border-color: var(--ouro); background: #fff;
+            box-shadow: 0 0 0 4px rgba(201, 153, 46, .16);
+        }
+        .campo .dica { font-size: .74rem; color: var(--texto-suave); margin-top: .28rem; }
+        .btn-bloco {
+            width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+            background: var(--grad-ouro); color: #241a08; border: none; cursor: pointer;
+            padding: .85rem 1.4rem; border-radius: 999px;
+            font-weight: 800; font-size: 1rem;
+            box-shadow: 0 8px 22px rgba(201, 153, 46, .3);
+            transition: transform .2s, box-shadow .2s, opacity .2s;
+        }
+        .btn-bloco:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(201, 153, 46, .4); }
+        .btn-bloco:active { transform: scale(.98); }
+        .btn-bloco:disabled { opacity: .55; cursor: wait; transform: none; }
+        .login-nota { font-size: .78rem; color: var(--texto-suave); margin-top: 1rem; }
+        .login-erro {
+            display: none; background: rgba(214, 69, 51, .08); border: 1px solid rgba(214, 69, 51, .35);
+            color: var(--vermelho); border-radius: 14px; padding: .6rem .9rem;
+            font-size: .84rem; font-weight: 600; margin-bottom: .9rem; text-align: left;
+        }
+        .login-erro.visivel { display: block; }
+
+        /* ================= FILA ================= */
+        .fila-card {
+            margin-top: 1.1rem;
+            background: var(--ink); color: #f5f2ea;
+            border-radius: 24px; padding: 1.3rem 1.4rem;
+            position: relative; overflow: hidden;
+        }
+        .fila-card::after {
+            content: ""; position: absolute; inset: 0; pointer-events: none;
+            background: radial-gradient(ellipse 55% 90% at 90% 0%, rgba(201, 153, 46, .2), transparent 60%);
+        }
+        .fila-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; position: relative; }
+        .fila-topo h2 { font-size: 1.08rem; color: #fff; display: flex; align-items: center; gap: .55rem; }
+        .dot-live {
+            width: 9px; height: 9px; border-radius: 50%; background: #35d07f; flex-shrink: 0;
+            box-shadow: 0 0 0 0 rgba(53, 208, 127, .55); animation: ping 1.8s infinite;
+        }
+        @keyframes ping { 70% { box-shadow: 0 0 0 9px rgba(53, 208, 127, 0); } 100% { box-shadow: 0 0 0 0 rgba(53, 208, 127, 0); } }
+        .fila-badge {
+            font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+            color: var(--ouro-claro); border: 1px solid rgba(201, 153, 46, .5);
+            padding: .22rem .7rem; border-radius: 999px;
+        }
+        .fila-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; position: relative; }
+        @media (min-width: 640px) { .fila-stats { grid-template-columns: 1fr 1fr 1fr; } }
+        .fila-stat {
+            background: rgba(255, 255, 255, .05); border: 1px solid #322e26;
+            border-radius: 18px; padding: .9rem 1rem; text-align: center;
+        }
+        .fila-stat .rotulo { font-size: .74rem; color: rgba(245, 242, 234, .6); display: flex; align-items: center; justify-content: center; gap: .4rem; }
+        .fila-stat .rotulo svg { width: 13px; height: 13px; color: var(--ouro-claro); }
+        .fila-stat .valor { font-size: clamp(1.6rem, 7vw, 2.2rem); font-weight: 800; color: var(--ouro-claro); line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+        .fila-stat .nota { font-size: .7rem; color: rgba(245, 242, 234, .5); }
+
+        /* ================= SEÇÕES ================= */
+        .secao { margin-top: 2rem; scroll-margin-top: 84px; }
+        .secao-cab { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+        .secao-cab .kicker {
+            display: inline-block; font-size: .7rem; font-weight: 800;
+            letter-spacing: .16em; text-transform: uppercase; color: var(--ouro-escuro); margin-bottom: .25rem;
+        }
+        .secao-cab h2 { font-size: clamp(1.35rem, 5vw, 1.75rem); letter-spacing: -.02em; }
+        .secao-cab .ver-tudo {
+            flex-shrink: 0; font-size: .88rem; font-weight: 700; color: var(--ouro-escuro);
+            display: inline-flex; align-items: center; gap: .3rem; cursor: pointer; background: none; border: none;
+        }
+        .secao-cab .ver-tudo:hover { text-decoration: underline; }
+        .secao-cab .ver-tudo svg { width: 13px; height: 13px; }
+
+        .rolagem {
+            display: flex; gap: .9rem;
+            overflow-x: auto; scroll-snap-type: x mandatory;
+            padding: 4px 2px 14px;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .rolagem::-webkit-scrollbar { display: none; }
+        .rolagem-mask { position: relative; }
+        .rolagem-mask::after {
+            content: ""; position: absolute; top: 0; right: 0; bottom: 14px; width: 34px;
+            background: linear-gradient(90deg, transparent, #fff); pointer-events: none;
+        }
+
+        /* cartão de corte */
+        .corte-card {
+            scroll-snap-align: start; flex: 0 0 auto; width: 205px;
+            background: var(--card); border: 1px solid var(--borda); border-radius: 22px;
+            padding: 1.1rem 1.05rem; display: flex; flex-direction: column; gap: .4rem;
+            transition: transform .22s, border-color .22s, box-shadow .22s;
+            cursor: pointer;
+        }
+        .corte-card:hover { transform: translateY(-4px); border-color: rgba(201, 153, 46, .55); box-shadow: 0 12px 30px rgba(24, 18, 6, .1); }
+        .corte-ic {
+            width: 44px; height: 44px; border-radius: 14px;
+            background: rgba(201, 153, 46, .13); border: 1px solid rgba(201, 153, 46, .35);
+            display: grid; place-items: center; margin-bottom: .35rem;
+        }
+        .corte-ic svg { width: 21px; height: 21px; color: var(--ouro-escuro); }
+        .corte-card h3 { font-size: 1.02rem; line-height: 1.25; }
+        .corte-card .desc { font-size: .78rem; color: var(--texto-suave); flex: 1; }
+        .corte-card .linha { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; margin-top: .15rem; }
+        .corte-preco { font-size: 1.28rem; font-weight: 800; letter-spacing: -.02em; }
+        .corte-preco .cent { font-size: .78rem; font-weight: 800; color: var(--texto-suave); letter-spacing: 0; }
+        .corte-tempo {
+            font-size: .72rem; font-weight: 700; color: var(--texto-suave);
+            background: #f4f1ea; border: 1px solid var(--borda);
+            padding: .18rem .55rem; border-radius: 999px; white-space: nowrap;
+        }
+        .corte-btn {
+            margin-top: .55rem; text-align: center;
+            background: var(--grad-ouro); color: #241a08;
+            border-radius: 999px; padding: .52rem .9rem;
+            font-weight: 800; font-size: .88rem;
+            transition: transform .18s, box-shadow .18s;
+        }
+        .corte-card:hover .corte-btn { box-shadow: 0 6px 16px rgba(201, 153, 46, .35); }
+
+        /* cartão de pacote */
+        .secao-pacotes { background: var(--faixa); padding: 1.9rem 0 2rem; margin-top: 2.4rem; scroll-margin-top: 84px; }
+        .secao-pacotes .rolagem-mask::after { background: linear-gradient(90deg, transparent, var(--faixa)); }
+        .pacote-card {
+            scroll-snap-align: start; flex: 0 0 auto; width: 225px; position: relative;
+            background: var(--ink); color: #f5f2ea; border-radius: 24px;
+            padding: 1.35rem 1.2rem 1.2rem; display: flex; flex-direction: column;
+            border: 1px solid #322e26; overflow: hidden; transition: transform .22s, border-color .22s;
+            cursor: pointer;
+        }
+        .pacote-card:hover { transform: translateY(-4px); border-color: rgba(201, 153, 46, .65); }
+        .pacote-card.destaque { border-color: var(--ouro); background: linear-gradient(180deg, rgba(201, 153, 46, .14), rgba(201, 153, 46, .03)), var(--ink); }
+        .pacote-selo {
+            position: absolute; top: 12px; right: -34px; transform: rotate(38deg);
+            background: var(--grad-ouro); color: #241a08;
+            font-size: .6rem; font-weight: 800; letter-spacing: .08em;
+            padding: .22rem 2.6rem; text-transform: uppercase;
+        }
+        .pacote-card h3 { color: #fff; font-size: 1.12rem; margin-top: .4rem; }
+        .pacote-card .desc { font-size: .78rem; color: rgba(245, 242, 234, .62); margin: .3rem 0 .8rem; flex: 1; }
+        .pacote-preco { display: flex; align-items: baseline; gap: .3rem; }
+        .pacote-preco .valor { font-size: 1.9rem; font-weight: 800; color: var(--ouro-claro); letter-spacing: -.02em; }
+        .pacote-preco .mes { font-size: .8rem; color: rgba(245, 242, 234, .55); font-weight: 600; }
+        .pacote-lista { list-style: none; margin: .8rem 0 1rem; display: grid; gap: .38rem; }
+        .pacote-lista li { display: flex; align-items: center; gap: .45rem; font-size: .8rem; color: rgba(245, 242, 234, .85); }
+        .pacote-lista svg { width: 13px; height: 13px; color: var(--ouro-claro); flex-shrink: 0; }
+        .pacote-btn {
+            text-align: center; border-radius: 999px; padding: .58rem .9rem;
+            font-weight: 800; font-size: .9rem; border: 1.5px solid rgba(201, 153, 46, .65);
+            color: var(--ouro-claro); transition: .2s;
+        }
+        .pacote-card.destaque .pacote-btn { background: var(--grad-ouro); color: #241a08; border-color: transparent; box-shadow: 0 6px 18px rgba(201, 153, 46, .35); }
+        .pacote-nota { text-align: center; font-size: .78rem; color: var(--texto-suave); margin-top: .9rem; }
+
+        /* lista de meus cortes / cobranças */
+        .item-lista {
+            background: var(--card); border: 1px solid var(--borda); border-radius: 20px;
+            padding: .95rem 1.1rem; display: flex; align-items: center; justify-content: space-between;
+            gap: .8rem; flex-wrap: wrap; margin-bottom: .7rem;
+            transition: border-color .2s;
+        }
+        .item-lista:hover { border-color: rgba(201, 153, 46, .5); }
+        .item-info { display: flex; align-items: center; gap: .8rem; min-width: 0; }
+        .item-ic {
+            width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
+            background: rgba(201, 153, 46, .12); border: 1px solid rgba(201, 153, 46, .3);
+            display: grid; place-items: center;
+        }
+        .item-ic svg { width: 18px; height: 18px; color: var(--ouro-escuro); }
+        .item-titulo { font-weight: 700; font-size: .95rem; line-height: 1.3; }
+        .item-sub { font-size: .76rem; color: var(--texto-suave); display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+        .item-sub svg { width: 11px; height: 11px; }
+        .item-acoes { display: flex; gap: .45rem; align-items: center; flex-wrap: wrap; }
+        .badge {
+            display: inline-flex; align-items: center; gap: .3rem;
+            padding: .14rem .6rem; border-radius: 999px;
+            font-size: .68rem; font-weight: 800; white-space: nowrap;
+        }
+        .badge-verde { background: rgba(30, 158, 90, .12); color: var(--verde); border: 1px solid rgba(30, 158, 90, .3); }
+        .badge-ouro { background: rgba(201, 153, 46, .13); color: var(--ouro-escuro); border: 1px solid rgba(201, 153, 46, .35); }
+        .badge-cinza { background: var(--faixa); color: var(--texto-suave); border: 1px solid var(--borda); }
+        .badge-azul { background: rgba(47, 127, 208, .12); color: var(--azul); border: 1px solid rgba(47, 127, 208, .3); }
+        .badge-vermelho { background: rgba(214, 69, 51, .1); color: var(--vermelho); border: 1px solid rgba(214, 69, 51, .3); }
+        .btn-mini {
+            display: inline-flex; align-items: center; gap: .35rem;
+            background: var(--grad-ouro); color: #241a08; border: none; cursor: pointer;
+            padding: .4rem .95rem; border-radius: 999px;
+            font-weight: 800; font-size: .78rem; transition: transform .18s;
+        }
+        .btn-mini:hover { transform: translateY(-1px); }
+        .btn-mini:active { transform: scale(.96); }
+        .btn-mini.perigo { background: #fff; border: 1.5px solid rgba(214, 69, 51, .5); color: var(--vermelho); }
+        .btn-mini.neutro { background: var(--faixa); border: 1px solid var(--borda); color: var(--texto); box-shadow: none; }
+
+        /* cards de conteúdo (assinatura / perfil) */
+        .painel {
+            background: var(--card); border: 1px solid var(--borda); border-radius: 24px;
+            padding: 1.35rem 1.3rem; margin-bottom: 1rem;
+        }
+        .painel h3 { display: flex; align-items: center; gap: .5rem; font-size: 1.05rem; margin-bottom: .9rem; }
+        .painel h3 svg { width: 18px; height: 18px; color: var(--ouro-escuro); }
+        .linha-info { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; font-size: .9rem; border-bottom: 1px dashed var(--borda); }
+        .linha-info:last-of-type { border-bottom: none; }
+        .linha-info .rot { color: var(--texto-suave); }
+        .linha-info .val { font-weight: 700; text-align: right; }
+        .vazio-caixa {
+            text-align: center; padding: 1.8rem 1rem; color: var(--texto-suave);
+            background: var(--faixa); border-radius: 20px; font-size: .9rem;
+        }
+        .vazio-caixa .emoji { font-size: 1.9rem; display: block; margin-bottom: .4rem; }
+
+        /* ================= NAVEGAÇÃO INFERIOR ================= */
+        .nav-baixo {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 400;
+            background: rgba(255, 255, 255, .95);
+            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid var(--borda);
+            padding: .45rem 0 calc(.5rem + env(safe-area-inset-bottom));
+        }
+        .nav-baixo-inner {
+            display: flex; align-items: center; justify-content: space-around;
+            max-width: 640px; margin: 0 auto; padding: 0 .6rem;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: .2rem;
+            font-size: .62rem; font-weight: 700; color: var(--texto-suave);
+            padding: .35rem .45rem; border-radius: 14px; transition: color .2s;
+            min-width: 0; cursor: pointer; background: none; border: none;
+        }
+        .nav-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .nav-item svg { width: 21px; height: 21px; }
+        .nav-item:hover { color: var(--ouro-escuro); }
+        .nav-fab {
+            width: 58px; height: 58px; border-radius: 50%;
+            background: var(--grad-ouro); color: #241a08;
+            display: grid; place-items: center;
+            margin-top: -26px; flex-shrink: 0;
+            box-shadow: 0 10px 26px rgba(201, 153, 46, .45), 0 0 0 6px #fff;
+            border: none; cursor: pointer;
+            transition: transform .2s;
+        }
+        .nav-fab:hover { transform: translateY(-3px); }
+        .nav-fab:active { transform: scale(.95); }
+        .nav-fab svg { width: 25px; height: 25px; }
+        .nav-fab-rotulo { text-align: center; font-size: .62rem; font-weight: 800; color: var(--ink); margin-top: .14rem; }
+
+        /* ================= MODAIS ================= */
+        .modal-fundo {
+            position: fixed; inset: 0; z-index: 600;
+            background: rgba(19, 18, 16, .55);
+                        display: grid; place-items: center; padding: 1rem;
+            opacity: 0; pointer-events: none; transition: opacity .28s;
+        }
+        .modal-fundo.aberto { opacity: 1; pointer-events: auto; }
+        .modal {
+            background: var(--card); border: 1px solid var(--borda);
+            border-radius: 28px; width: min(100%, 470px);
+            max-height: 92vh; overflow-y: auto; padding: 1.5rem 1.4rem;
+            transform: translateY(24px) scale(.97); transition: transform .3s;
+            box-shadow: 0 30px 70px rgba(19, 18, 16, .25);
+        }
+        .modal-fundo.aberto .modal { transform: none; }
+        .modal-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .modal-topo h3 { font-size: 1.2rem; }
+        .fechar-modal {
+            background: var(--faixa); border: 1px solid var(--borda); color: var(--texto-suave);
+            width: 36px; height: 36px; border-radius: 12px; cursor: pointer; font-size: .95rem;
+            display: grid; place-items: center; transition: .2s;
+        }
+        .fechar-modal:hover { color: var(--vermelho); border-color: var(--vermelho); }
+        .resumo {
+            background: var(--faixa); border: 1px solid var(--borda); border-radius: 20px;
+            padding: .95rem 1.1rem; margin-bottom: 1rem;
+        }
+        .resumo .r-linha { display: flex; justify-content: space-between; gap: .8rem; font-size: .9rem; padding: .2rem 0; }
+        .resumo .r-destaque { font-size: 1.45rem; font-weight: 800; color: var(--ouro-escuro); }
+
+        .forma-pag { display: grid; gap: .55rem; margin: .8rem 0 1rem; }
+        .forma {
+            display: flex; align-items: center; gap: .8rem;
+            background: var(--faixa); border: 2px solid var(--borda); border-radius: 18px;
+            padding: .75rem .95rem; cursor: pointer; transition: .2s;
+        }
+        .forma:hover { border-color: var(--ouro); }
+        .forma.selecionada { border-color: var(--ouro); background: rgba(201, 153, 46, .08); }
+        .forma input { accent-color: var(--ouro); width: 17px; height: 17px; }
+        .forma .f-ic {
+            width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+            background: rgba(201, 153, 46, .13); display: grid; place-items: center;
+        }
+        .forma .f-ic svg { width: 18px; height: 18px; color: var(--ouro-escuro); }
+        .forma .f-titulo { font-weight: 800; font-size: .92rem; }
+        .forma .f-desc { font-size: .74rem; color: var(--texto-suave); }
+
+        .aviso-plano {
+            background: rgba(30, 158, 90, .09); border: 1px solid rgba(30, 158, 90, .4);
+            color: #157a44; padding: .7rem 1rem; border-radius: 16px;
+            font-size: .85rem; font-weight: 600; margin-bottom: 1rem;
+        }
+
+        /* ================= MODAL PIX ================= */
+        .pix-caixa {
+            background: var(--faixa); border: 1.5px dashed rgba(201, 153, 46, .6);
+            border-radius: 24px; padding: 1.2rem; text-align: center;
+        }
+        .pix-qr {
+            width: min(230px, 68vw); height: auto; aspect-ratio: 1;
+            margin: .8rem auto; border-radius: 18px; background: #fff; padding: 9px;
+            display: block; border: 1px solid var(--borda);
+        }
+        .pix-codigo {
+            width: 100%; background: #fff; border: 1px solid var(--borda);
+            color: var(--texto-suave); border-radius: 14px;
+            padding: .55rem .7rem; font-size: .68rem; font-family: ui-monospace, monospace;
+            word-break: break-all; resize: none; height: 64px;
+        }
+        .pix-status { margin-top: .9rem; font-size: .84rem; color: var(--texto-suave); }
+        .pix-status .pulsando { animation: pulsar 1.5s infinite; font-weight: 700; }
+        @keyframes pulsar { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+        .pix-sucesso { text-align: center; padding: 1rem 0 .4rem; }
+        .pix-sucesso .check {
+            width: 88px; height: 88px; margin: 0 auto 1rem;
+            border-radius: 50%; display: grid; place-items: center;
+            background: rgba(30, 158, 90, .13); border: 2px solid rgba(30, 158, 90, .45);
+            animation: pop .45s cubic-bezier(.2, 1.4, .4, 1);
+        }
+        .pix-sucesso .check svg { width: 40px; height: 40px; color: var(--verde); }
+        @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* ================= TOAST ================= */
+        .toast {
+            position: fixed; bottom: calc(104px + env(safe-area-inset-bottom)); left: 50%;
+            transform: translateX(-50%) translateY(140%);
+            background: #fff; border: 1px solid var(--borda);
+            padding: .8rem 1.35rem; border-radius: 999px; z-index: 900;
+            max-width: min(92vw, 440px); text-align: center;
+            box-shadow: 0 16px 44px rgba(24, 18, 6, .2);
+            font-weight: 700; font-size: .88rem;
+            transition: transform .35s cubic-bezier(.2, .9, .3, 1.2);
+        }
+        .toast.visivel { transform: translateX(-50%) translateY(0); }
+        .toast.sucesso { border-color: rgba(30, 158, 90, .5); }
+        .toast.erro { border-color: rgba(214, 69, 51, .5); }
+
+        @media (max-width: 480px) {
+            .corte-card { width: 185px; }
+            .pacote-card { width: 215px; }
+            .chip-usuario { max-width: 130px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= TOPO: LOGO E NOME · CONTA ================= -->
+    <header class="topo">
+        <div class="topo-inner">
+            <div class="marca" onclick="voltarTopo()" aria-label="Empório Barbe — voltar ao início da área do cliente">
+                <span class="logo-icone">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#241a08" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></svg>
+                </span>
+                <span class="nome">Empório <span class="ouro">Barbe</span><span class="sub">barbearia</span></span>
+            </div>
+            <div class="topo-acoes">
+                <span class="chip-usuario" id="chipUsuario" hidden onclick="irPara('perfil')">
+                    <span class="avatar" id="avatarUsuario">A</span>
+                    <span id="nomeUsuario">Cliente</span>
+                </span>
+                <button class="btn-sair-topo" id="btnSairTopo" hidden onclick="sairDaConta()" title="Sair da conta">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    Sair
+                </button>
+                <button class="btn-entrar" id="btnEntrarTopo" onclick="mostrarLogin()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    <span id="rotuloEntrar">Entrar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= TELA DE LOGIN (só quando deslogado) ================= -->
+    <div class="tela-login" id="telaLogin" hidden>
+        <div class="login-caixa">
+            <div class="login-logo">
+                <span class="logo-icone">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#241a08" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></svg>
+                </span>
+                <h1>Empório <span class="ouro">Barbe</span></h1>
+                <p>Entre para agendar seu corte e acompanhar a fila</p>
+            </div>
+
+            <div class="login-alterna" role="tablist">
+                <button type="button" id="abaEntrar" class="ativo" onclick="alternarLogin('entrar')">Entrar</button>
+                <button type="button" id="abaCriar" onclick="alternarLogin('criar')">Criar conta</button>
+            </div>
+
+            <div class="login-erro" id="loginErro"></div>
+
+            <!-- ENTRAR: apenas email e senha -->
+            <form id="formEntrar" onsubmit="entrar(event)">
+                <div class="campo">
+                    <label for="entrarEmail">Email</label>
+                    <input id="entrarEmail" type="email" placeholder="seu@email.com" autocomplete="email" required>
+                </div>
+                <div class="campo">
+                    <label for="entrarSenha">Senha</label>
+                    <input id="entrarSenha" type="password" placeholder="••••••" autocomplete="current-password" required>
+                </div>
+                <button class="btn-bloco" id="btnEntrar" type="submit">Entrar</button>
+                <p class="login-nota">Primeira vez aqui? Toque em <strong>Criar conta</strong> para se cadastrar.</p>
+            </form>
+
+            <!-- CRIAR CONTA: aqui sim pede nome e telefone -->
+            <form id="formCriar" hidden onsubmit="criarConta(event)">
+                <div class="campo">
+                    <label for="criarNome">Nome</label>
+                    <input id="criarNome" type="text" placeholder="Seu nome completo" autocomplete="name" required>
+                </div>
+                <div class="campo">
+                    <label for="criarTelefone">Telefone / WhatsApp</label>
+                    <input id="criarTelefone" type="tel" placeholder="(11) 99999-9999" autocomplete="tel" required>
+                    <div class="dica">Usamos só para te avisar sobre seu horário.</div>
+                </div>
+                <div class="campo">
+                    <label for="criarEmail">Email</label>
+                    <input id="criarEmail" type="email" placeholder="seu@email.com" autocomplete="email" required>
+                </div>
+                <div class="campo">
+                    <label for="criarSenha">Senha</label>
+                    <input id="criarSenha" type="password" placeholder="Crie uma senha" autocomplete="new-password" required>
+                </div>
+                <button class="btn-bloco" id="btnCriar" type="submit">Criar conta</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= APP (logado) ================= -->
+    <main id="app" hidden>
+
+        <!-- CARROSSEL (fotos inteiras, sem corte) -->
+        <section class="carrossel-wrap">
+            <div class="container">
+                <div class="carrossel" id="carrossel" aria-label="Fotos da barbearia">
+                    <div class="slide ativo">
+                        <div class="fundo" style="background-image:url('/fotos/c3.jpg')"></div>
+                        <img class="foto" src="/fotos/c3.jpg" alt="Corte em andamento" draggable="false" onerror="fotoFalhou(this)">
+                    </div>
+                    <div class="slide">
+                        <div class="fundo" style="background-image:url('/fotos/c2.jpg')"></div>
+                        <img class="foto" src="/fotos/c2.jpg" alt="Salão de corte" loading="lazy" draggable="false" onerror="fotoFalhou(this)">
+                    </div>
+                    <div class="slide">
+                        <div class="fundo" style="background-image:url('/fotos/c4.jpg')"></div>
+                        <img class="foto" src="/fotos/c4.jpg" alt="Barba sendo feita" loading="lazy" draggable="false" onerror="fotoFalhou(this)">
+                    </div>
+                    <div class="slide">
+                        <div class="fundo" style="background-image:url('/fotos/c5.jpg')"></div>
+                        <img class="foto" src="/fotos/c5.jpg" alt="Barbeiro ao trabalho" loading="lazy" draggable="false" onerror="fotoFalhou(this)">
+                    </div>
+                    <div class="slide">
+                        <div class="fundo" style="background-image:url('/fotos/c1.jpg')"></div>
+                        <img class="foto" src="/fotos/c1.jpg" alt="Interior da barbearia" loading="lazy" draggable="false" onerror="fotoFalhou(this)">
+                    </div>
+
+                    <button class="carrossel-seta esq" onclick="mudarSlide(-1)" aria-label="Foto anterior">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+                    <button class="carrossel-seta dir" onclick="mudarSlide(1)" aria-label="Próxima foto">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                    <div class="carrossel-pontos" id="carrosselPontos"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FILA DE CORTE -->
+        <section>
+            <div class="container">
+                <div class="fila-card" style="margin-top:1.1rem">
+                    <div class="fila-topo">
+                        <h2><span class="dot-live"></span> Fila de corte</h2>
+                        <span class="fila-badge">tempo real</span>
+                    </div>
+                    <div class="fila-stats">
+                        <div class="fila-stat">
+                            <div class="rotulo">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                Pessoas na fila
+                            </div>
+                            <div class="valor" id="filaPessoas">0</div>
+                            <div class="nota" id="filaPessoasNota">aguardando agora</div>
+                        </div>
+                        <div class="fila-stat">
+                            <div class="rotulo">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                                Sua posição
+                            </div>
+                            <div class="valor" id="filaPosicao">—</div>
+                            <div class="nota" id="filaPosicaoNota">agende para entrar</div>
+                        </div>
+                        <div class="fila-stat" style="grid-column: span 2;">
+                            <div class="rotulo">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                Contagem regressiva
+                            </div>
+                            <div class="valor" id="filaContagem">--:--</div>
+                            <div class="nota" id="filaContagemNota">até seu corte</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AGENDAR CORTE -->
+        <section class="secao" id="agendar">
+            <div class="container">
+                <div class="secao-cab">
+                    <div>
+                        <span class="kicker">Barbearia</span>
+                        <h2>Agendar corte</h2>
+                    </div>
+                    <button class="ver-tudo" onclick="irPara('meuscortes')">
+                        Meus cortes
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </button>
+                </div>
+                <div class="rolagem-mask">
+                    <div class="rolagem" id="rolagemCortes">
+                        <div class="corte-card"><div class="corte-ic" style="height:118px"></div></div>
+                        <div class="corte-card"><div class="corte-ic" style="height:118px"></div></div>
+                        <div class="corte-card"><div class="corte-ic" style="height:118px"></div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MEUS CORTES -->
+        <section class="secao" id="meuscortes">
+            <div class="container">
+                <div class="secao-cab">
+                    <div>
+                        <span class="kicker">Agenda</span>
+                        <h2>Meus cortes</h2>
+                    </div>
+                </div>
+                <div id="listaAgendamentos">
+                    <div class="vazio-caixa"><span class="emoji">📅</span>Carregando…</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ASSINAR PACOTE -->
+        <section class="secao-pacotes" id="pacotes">
+            <div class="container">
+                <div class="secao-cab">
+                    <div>
+                        <span class="kicker">Assinatura</span>
+                        <h2>Assinar pacote</h2>
+                    </div>
+                </div>
+                <div class="rolagem-mask">
+                    <div class="rolagem" id="rolagemPacotes">
+                        <div class="pacote-card" style="min-height:270px"></div>
+                        <div class="pacote-card" style="min-height:270px"></div>
+                        <div class="pacote-card" style="min-height:270px"></div>
+                    </div>
+                </div>
+                <div class="pacote-nota">Pague o mês via PIX · corte descontado do pacote · cancele quando quiser</div>
+            </div>
+        </section>
+
+        <!-- MINHA ASSINATURA -->
+        <section class="secao" id="minhaassinatura">
+            <div class="container">
+                <div class="secao-cab">
+                    <div>
+                        <span class="kicker">Assinatura</span>
+                        <h2>Minha assinatura</h2>
+                    </div>
+                </div>
+                <div id="conteudoAssinatura">
+                    <div class="vazio-caixa"><span class="emoji">👑</span>Carregando…</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PERFIL -->
+        <section class="secao" id="perfil">
+            <div class="container">
+                <div class="secao-cab">
+                    <div>
+                        <span class="kicker">Conta</span>
+                        <h2>Meu perfil</h2>
+                    </div>
+                </div>
+
+                <div class="painel">
+                    <h3>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        Seus dados
+                    </h3>
+                    <div class="campo">
+                        <label>Nome</label>
+                        <input id="perfilNome" type="text" readonly>
+                    </div>
+                    <div class="campo">
+                        <label>Email</label>
+                        <input id="perfilEmail" type="email" readonly>
+                    </div>
+                    <div class="campo">
+                        <label>Telefone / WhatsApp</label>
+                        <input id="perfilTelefone" type="tel" placeholder="(11) 99999-9999">
+                    </div>
+                    <button class="btn-bloco" style="padding:.75rem 1.3rem;font-size:.92rem" onclick="atualizarPerfil()">Salvar telefone</button>
+                </div>
+
+                <div class="painel">
+                    <h3>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                        Seus números
+                    </h3>
+                    <div class="linha-info"><span class="rot">Cortes realizados</span><span class="val" id="statCortes">0</span></div>
+                    <div class="linha-info"><span class="rot">Cortes grátis</span><span class="val" id="statGratis">0</span></div>
+                    <div class="linha-info"><span class="rot">Pontos de fidelidade</span><span class="val" id="statPontos">0</span></div>
+                </div>
+
+                <button class="btn-bloco" style="background:#fff;border:1.5px solid rgba(214,69,51,.45);color:var(--vermelho);box-shadow:none" onclick="sairDaConta()">
+                    Sair da conta
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= NAVEGAÇÃO INFERIOR ================= -->
+    <nav class="nav-baixo" aria-label="Navegação principal">
+        <div class="nav-baixo-inner">
+            <button class="nav-item" onclick="voltarTopo()" id="navInicio">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span>Início</span>
+            </button>
+            <button class="nav-item" onclick="irPara('meuscortes')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Cortes</span>
+            </button>
+            <div style="display:flex;flex-direction:column;align-items:center">
+                <button class="nav-fab" onclick="irPara('agendar')" aria-label="Agendar corte">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></svg>
+                </button>
+                <div class="nav-fab-rotulo">Agendar</div>
+            </div>
+            <button class="nav-item" onclick="irPara('pacotes')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6l2 5-2.5 1.5a12 12 0 0 0 6 6L14 14l5 2v6a1 1 0 0 1-1 1A17 17 0 0 1 1 5a1 1 0 0 1 1-1z"/></svg>
+                <span>Pacotes</span>
+            </button>
+            <a class="nav-item" href="/mercado">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                <span>Produtos</span>
+            </a>
+            <a class="nav-item" href="/cursos">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M22 10v6"/></svg>
+                <span>Cursos</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- MODAL CHECKOUT SERVIÇO -->
+    <div class="modal-fundo" id="modalCheckout">
+        <div class="modal">
+            <div class="modal-topo">
+                <h3>Agendar corte</h3>
+                <button class="fechar-modal" onclick="fecharModal('modalCheckout')">✕</button>
+            </div>
+            <div class="resumo">
+                <div class="r-linha"><span>Serviço</span><strong id="ckServico">—</strong></div>
+                <div class="r-linha"><span>Valor</span><strong class="r-destaque" id="ckValor">R$ 0,00</strong></div>
+            </div>
+            <div class="aviso-plano" id="ckAvisoPlano" hidden>✓ Este corte está <strong>incluído no seu pacote</strong> — sem cobrança.</div>
+            <div id="ckGrupoForma">
+                <div class="campo">
+                    <label for="ckData">Data e hora</label>
+                    <input id="ckData" type="datetime-local" required>
+                </div>
+                <div class="campo">
+                    <label for="ckObs">Observação (opcional)</label>
+                    <input id="ckObs" type="text" placeholder="Alguma preferência?">
+                </div>
+                <label style="font-size:.82rem;font-weight:700;color:var(--texto-suave);display:block;margin:.3rem 0 .45rem">Forma de pagamento</label>
+                <div class="forma-pag" id="ckFormas"></div>
+            </div>
+            <button class="btn-bloco" id="ckBtnConfirmar" onclick="confirmarCheckout()">Confirmar</button>
+        </div>
+    </div>
+
+    <!-- MODAL CHECKOUT PLANO -->
+    <div class="modal-fundo" id="modalCheckoutPlano">
+        <div class="modal">
+            <div class="modal-topo">
+                <h3>Assinar pacote</h3>
+                <button class="fechar-modal" onclick="fecharModal('modalCheckoutPlano')">✕</button>
+            </div>
+            <div class="resumo">
+                <div class="r-linha"><span>Pacote</span><strong id="ckpNome">—</strong></div>
+                <div class="r-linha"><span>Cortes</span><strong id="ckpCortes">—</strong></div>
+                <div class="r-linha"><span>Mensalidade</span><strong class="r-destaque" id="ckpValor">R$ 0,00</strong></div>
+            </div>
+            <label style="font-size:.82rem;font-weight:700;color:var(--texto-suave);display:block;margin:.3rem 0 .45rem">Como quer pagar todo mês?</label>
+            <div class="forma-pag" id="ckpFormas"></div>
+            <button class="btn-bloco" onclick="confirmarAssinatura()">Assinar</button>
+        </div>
+    </div>
+
+    <!-- MODAL PIX (confirmação automática) -->
+    <div class="modal-fundo" id="modalPix">
+        <div class="modal" id="modalPixCorpo">
+            <div class="modal-topo">
+                <h3>Pagamento PIX</h3>
+                <button class="fechar-modal" onclick="fecharPix()">✕</button>
+            </div>
+            <div id="pixConteudo"></div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   EMPÓRIO BARBE — Área do cliente
+   ============================================================ */
+const BARBEARIA_ID = 1;
+const CHAVE = 'clienteEmporio';
+
+const ICONE_TESOURA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></svg>';
+const ICONE_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+const ICONE_RAIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+const ICONE_RELOGIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+const ICONE_PIX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M7 7l5 5 5-5"/><path d="M7 12l5 5 5-5"/></svg>';
+const ICONE_CARTAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><line x1="2" y1="10" x2="22" y2="10"/></svg>';
+
+let cliente = null;
+let servicos = [];
+let planos = [];
+let itemCheckout = null;
+let minhaAssinatura = null;
+let pixTimer = null;
+let pixAoPagar = null;
+
+/* ============ helpers ============ */
+function esc(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function real(v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); }
+
+async function api(url, opcoes = {}) {
+    const r = await fetch(url, {
+        headers: { 'Content-Type': 'application/json', ...(opcoes.headers || {}) },
+        ...opcoes
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.error) throw new Error(d.error || ('Erro ' + r.status));
+    return d;
+}
+
+let toastTimer = null;
+function toast(msg, tipo = '') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast visivel ' + tipo;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = 'toast ' + tipo; }, 3800);
+}
+
+function fecharModal(id) { document.getElementById(id).classList.remove('aberto'); }
+function abrirModal(id) { document.getElementById(id).classList.add('aberto'); }
+
+/* ============ sessão / login ============ */
+function carregarSessao() {
+    try { cliente = JSON.parse(localStorage.getItem(CHAVE)) || null; } catch (e) { cliente = null; }
+    return !!cliente;
+}
+
+function aplicarSessaoNaTela() {
+    const chip = document.getElementById('chipUsuario');
+    const btn = document.getElementById('btnEntrarTopo');
+    const btnSair = document.getElementById('btnSairTopo');
+    if (cliente) {
+        chip.hidden = false;
+        btn.hidden = true;
+        btnSair.hidden = false;
+        document.getElementById('nomeUsuario').textContent = cliente.nome.split(' ')[0];
+        document.getElementById('avatarUsuario').textContent = (cliente.nome.trim()[0] || 'C').toUpperCase();
+    } else {
+        chip.hidden = true;
+        btn.hidden = false;
+        btnSair.hidden = true;
+        document.getElementById('rotuloEntrar').textContent = 'Entrar';
+    }
+}
+
+function mostrarLogin() {
+    document.getElementById('telaLogin').hidden = false;
+}
+
+function alternarLogin(aba) {
+    const entrar = aba === 'entrar';
+    document.getElementById('abaEntrar').classList.toggle('ativo', entrar);
+    document.getElementById('abaCriar').classList.toggle('ativo', !entrar);
+    document.getElementById('formEntrar').hidden = !entrar;
+    document.getElementById('formCriar').hidden = entrar;
+    document.getElementById('loginErro').classList.remove('visivel');
+}
+
+function erroLogin(msg) {
+    const el = document.getElementById('loginErro');
+    el.textContent = msg;
+    el.classList.add('visivel');
+}
+
+async function entrar(ev) {
+    ev.preventDefault();
+    const email = document.getElementById('entrarEmail').value.trim();
+    const senha = document.getElementById('entrarSenha').value;
+    if (!email || !senha) return;
+    const btn = document.getElementById('btnEntrar');
+    btn.disabled = true; btn.textContent = 'Entrando…';
+    try {
+        const r = await api('/api/clientes/login', { method: 'POST', body: JSON.stringify({ email, senha }) });
+        cliente = r.cliente;
+        localStorage.setItem(CHAVE, JSON.stringify(cliente));
+
+        // ADMIN entra pelo mesmo login → vai direto pro painel
+        if (cliente.is_admin) {
+            toast('Bem-vindo, chefe! Abrindo o painel…', 'sucesso');
+            try {
+                // loga no painel junto, pra abrir já autenticado
+                const a = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ email, senha }) });
+                if (a && a.success) {
+                    localStorage.setItem('adminToken', a.token);
+                    localStorage.setItem('adminDados', JSON.stringify(a.admin));
+                }
+            } catch (e) { /* painel pedirá login */ }
+            setTimeout(() => { window.location.href = '/admin'; }, 900);
+            return;
+        }
+
+        iniciarApp();
+        toast('Bem-vindo de volta, ' + cliente.nome.split(' ')[0] + '!', 'sucesso');
+    } catch (e) {
+        erroLogin(e.message);
+    } finally {
+        btn.disabled = false; btn.textContent = 'Entrar';
+    }
+}
+
+async function criarConta(ev) {
+    ev.preventDefault();
+    const nome = document.getElementById('criarNome').value.trim();
+    const telefone = document.getElementById('criarTelefone').value.trim();
+    const email = document.getElementById('criarEmail').value.trim();
+    const senha = document.getElementById('criarSenha').value;
+    if (!nome || !telefone || !email || !senha) return;
+    const btn = document.getElementById('btnCriar');
+    btn.disabled = true; btn.textContent = 'Criando…';
+    try {
+        const r = await api('/api/clientes/registrar', {
+            method: 'POST',
+            body: JSON.stringify({ nome, email, senha, telefone })
+        });
+        cliente = r.cliente;
+        localStorage.setItem(CHAVE, JSON.stringify(cliente));
+        iniciarApp();
+        toast('Conta criada! Bem-vindo, ' + nome.split(' ')[0] + '!', 'sucesso');
+    } catch (e) {
+        erroLogin(e.message);
+    } finally {
+        btn.disabled = false; btn.textContent = 'Criar conta';
+    }
+}
+
+function sairDaConta() {
+    if (!confirm('Sair da conta?')) return;
+    localStorage.removeItem(CHAVE);
+    window.location.href = '/';   // sai e volta para a home pública
+}
+
+function voltarTopo() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function iniciarApp() {
+    document.getElementById('telaLogin').hidden = true;
+    document.getElementById('app').hidden = false;
+    aplicarSessaoNaTela();
+    carregarTudo();
+    // veio da home com intenção de agendar?
+    if (location.hash === '#agendar') setTimeout(() => irPara('agendar'), 250);
+}
+
+function irPara(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function carregarTudo() {
+    atualizarPerfilTela();
+    carregarFila();
+    carregarServicos();
+    carregarPlanos();
+    carregarAgendamentos();
+    carregarAssinatura();
+    carregarEstatisticas();
+}
+
+/* ============ carrossel (fotos inteiras, sem corte) ============ */
+const slides = document.querySelectorAll('#carrossel .slide');
+const pontosBox = document.getElementById('carrosselPontos');
+let slideAtual = 0;
+let timerSlide = null;
+
+slides.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.className = 'ponto' + (i === 0 ? ' ativo' : '');
+    b.setAttribute('aria-label', 'Foto ' + (i + 1));
+    b.onclick = () => irSlide(i);
+    pontosBox.appendChild(b);
+});
+const pontos = pontosBox.querySelectorAll('.ponto');
+
+function irSlide(i) {
+    slideAtual = (i + slides.length) % slides.length;
+    slides.forEach((s, k) => s.classList.toggle('ativo', k === slideAtual));
+    pontos.forEach((p, k) => p.classList.toggle('ativo', k === slideAtual));
+    reiniciarTimer();
+}
+function mudarSlide(d) { irSlide(slideAtual + d); }
+function reiniciarTimer() {
+    clearInterval(timerSlide);
+    timerSlide = setInterval(() => irSlide(slideAtual + 1), 4500);
+}
+reiniciarTimer();
+
+/* arrastar no celular */
+let toqueX = null;
+const carrossel = document.getElementById('carrossel');
+carrossel.addEventListener('touchstart', e => { toqueX = e.touches[0].clientX; }, { passive: true });
+carrossel.addEventListener('touchend', e => {
+    if (toqueX === null) return;
+    const dx = e.changedTouches[0].clientX - toqueX;
+    if (Math.abs(dx) > 40) mudarSlide(dx < 0 ? 1 : -1);
+    toqueX = null;
+}, { passive: true });
+carrossel.addEventListener('mouseenter', () => clearInterval(timerSlide));
+carrossel.addEventListener('mouseleave', reiniciarTimer);
+
+/* se uma foto não carregar, mostra fundo dourado em vez de ícone quebrado */
+function fotoFalhou(img) {
+    img.style.display = 'none';
+    const slide = img.parentElement;
+    slide.style.background = 'linear-gradient(135deg, #ecd27c 0%, #c9992e 55%, #131210 100%)';
+    slide.innerHTML += '<span style="position:absolute;inset:0;display:grid;place-items:center;font-size:3rem">💈</span>';
+}
+
+/* ============ fila ============ */
+let filaInfo = { total: 0, tempoMedio: 25, posicao: 0 };
+let restanteSegundos = 0;
+
+async function carregarFila() {
+    try {
+        const d = await api('/api/fila/' + BARBEARIA_ID + '/detalhes');
+        filaInfo.total = d.totalFila || 0;
+        filaInfo.tempoMedio = d.tempoMedio || 25;
+        filaInfo.posicao = 0;
+        if (cliente && cliente.id) {
+            try {
+                const pos = await api(`/api/fila/${BARBEARIA_ID}/posicao/${cliente.id}`);
+                if (pos.naFila) {
+                    filaInfo.posicao = pos.posicao;
+                    restanteSegundos = pos.tempoEstimadoSeg || 0;
+                } else {
+                    restanteSegundos = 0;
+                }
+            } catch (e) { /* sem posição */ }
+        }
+        desenharFila();
+    } catch (e) { /* offline: mantém */ }
+}
+
+function desenharFila() {
+    document.getElementById('filaPessoas').textContent = filaInfo.total;
+    document.getElementById('filaPessoasNota').textContent =
+        filaInfo.total === 0 ? 'fila livre agora' : (filaInfo.total === 1 ? 'pessoa aguardando' : 'aguardando agora');
+    const posEl = document.getElementById('filaPosicao');
+    const posNota = document.getElementById('filaPosicaoNota');
+    if (filaInfo.posicao > 0) {
+        posEl.textContent = filaInfo.posicao + 'º';
+        posNota.textContent = 'na fila de espera';
+    } else {
+        posEl.textContent = '—';
+        posNota.textContent = 'agende para entrar';
+    }
+    atualizarContagem();
+}
+
+function atualizarContagem() {
+    const el = document.getElementById('filaContagem');
+    const nota = document.getElementById('filaContagemNota');
+    if (!el) return;
+    if (filaInfo.posicao > 0 && restanteSegundos > 0) {
+        const m = String(Math.floor(restanteSegundos / 60)).padStart(2, '0');
+        const s = String(restanteSegundos % 60).padStart(2, '0');
+        el.textContent = m + ':' + s;
+        el.style.color = '';
+        nota.textContent = 'até seu corte (aprox.)';
+    } else if (filaInfo.posicao > 0) {
+        el.textContent = 'Sua vez!';
+        el.style.color = '#35d07f';
+        nota.textContent = 'fique atento';
+    } else {
+        const m = String(filaInfo.tempoMedio).padStart(2, '0');
+        el.textContent = m + ':00';
+        el.style.color = '';
+        nota.textContent = 'espera média da fila';
+    }
+}
+
+setInterval(() => {
+    if (restanteSegundos > 0) restanteSegundos--;
+    atualizarContagem();
+}, 1000);
+setInterval(carregarFila, 20000);
+
+/* ============ serviços ============ */
+const CORTES_PADRAO = [
+    { nome: 'Corte de Cabelo', descricao: 'Corte completo com tesoura e máquina', preco: 45.00, duracao: 30 },
+    { nome: 'Barba', descricao: 'Barba completa com navalha', preco: 35.00, duracao: 25 },
+    { nome: 'Corte + Barba', descricao: 'Pacote completo de beleza', preco: 70.00, duracao: 50 },
+    { nome: 'Sobrancelha', descricao: 'Design de sobrancelhas', preco: 20.00, duracao: 15 },
+    { nome: 'Hidratação', descricao: 'Hidratação capilar profunda', preco: 30.00, duracao: 20 }
+];
+
+function cartaoCorte(c) {
+    const partes = real(c.preco).split(',');
+    return `
+    <div class="corte-card" onclick="abrirCheckout(${c.id})">
+        <div class="corte-ic">${ICONE_TESOURA}</div>
+        <h3>${esc(c.nome)}</h3>
+        <div class="desc">${esc(c.descricao || '')}</div>
+        <div class="linha">
+            <span class="corte-preco">${partes[0]}<span class="cent">,${partes[1]}</span></span>
+            <span class="corte-tempo">${c.duracao || 30} min</span>
+        </div>
+        <span class="corte-btn">Agendar</span>
+    </div>`;
+}
+
+async function carregarServicos() {
+    const box = document.getElementById('rolagemCortes');
+    let lista = CORTES_PADRAO;
+    try {
+        const d = await api('/api/servicos/' + BARBEARIA_ID);
+        if (Array.isArray(d) && d.length) lista = d;
+    } catch (e) { /* mantém padrão */ }
+    servicos = lista;
+    box.innerHTML = lista.map(cartaoCorte).join('');
+}
+
+/* ============ planos ============ */
+const PACOTES_PADRAO = [
+    { id: 1, nome: 'Avulso', descricao: 'Corte único sem compromisso', preco: 45.00, cortes_por_mes: 1, prioridade: false },
+    { id: 2, nome: 'Mensal', descricao: '1 corte por semana com prioridade', preco: 89.90, cortes_por_mes: 4, prioridade: true },
+    { id: 3, nome: 'Familiar', descricao: 'Até 4 pessoas, cortes ilimitados', preco: 159.90, cortes_por_mes: 12, prioridade: true },
+    { id: 4, nome: 'Premium', descricao: 'Cortes ilimitados + prioridade máxima', preco: 199.90, cortes_por_mes: 0, prioridade: true }
+];
+
+function cartaoPacote(p, destaque) {
+    const cortes = p.cortes_por_mes > 1 ? p.cortes_por_mes + ' cortes por mês'
+        : (p.cortes_por_mes === 1 ? '1 corte por mês' : 'Cortes ilimitados');
+    return `
+    <div class="pacote-card${destaque ? ' destaque' : ''}" onclick="abrirCheckoutPlano(${p.id})">
+        ${destaque ? '<span class="pacote-selo">Procurado</span>' : ''}
+        <h3>${esc(p.nome)}</h3>
+        <div class="desc">${esc(p.descricao || '')}</div>
+        <div class="pacote-preco">
+            <span class="valor">${real(p.preco)}</span>
+            <span class="mes">/mês</span>
+        </div>
+        <ul class="pacote-lista">
+            <li>${ICONE_CHECK} ${cortes}</li>
+            ${p.prioridade ? `<li>${ICONE_RAIO} Prioridade na fila</li>` : ''}
+            <li>${ICONE_CHECK} Sem fidelidade</li>
+        </ul>
+        <span class="pacote-btn">Assinar ${esc(p.nome)}</span>
+    </div>`;
+}
+
+async function carregarPlanos() {
+    const box = document.getElementById('rolagemPacotes');
+    let lista = PACOTES_PADRAO;
+    try {
+        const d = await api('/api/planos/' + BARBEARIA_ID);
+        const ativos = (Array.isArray(d) ? d : []).filter(p => p.ativo);
+        if (ativos.length) lista = ativos;
+    } catch (e) { /* mantém padrão */ }
+    planos = lista;
+    const maisCaro = lista.reduce((a, p) => Math.max(a, p.prioridade ? p.preco : -1), -1);
+    box.innerHTML = lista.map(p => cartaoPacote(p, p.prioridade && p.preco == maisCaro)).join('');
+}
+
+/* ============ checkout serviço ============ */
+function planoCobre() {
+    return !!(minhaAssinatura && minhaAssinatura.status === 'ativa'
+        && (minhaAssinatura.cortes_por_mes === 0 || (minhaAssinatura.cortes_usados_mes || 0) < minhaAssinatura.cortes_por_mes));
+}
+
+function abrirCheckout(id) {
+    const s = servicos.find(x => x.id === id);
+    if (!s) return;
+    itemCheckout = { tipo: 'servico', ...s };
+    document.getElementById('ckServico').textContent = s.nome;
+    document.getElementById('ckValor').textContent = real(s.preco);
+
+    const agora = new Date();
+    agora.setMinutes(agora.getMinutes() + 30);
+    const local = new Date(agora.getTime() - agora.getTimezoneOffset() * 60000);
+    document.getElementById('ckData').value = local.toISOString().slice(0, 16);
+    document.getElementById('ckObs').value = '';
+
+    const coberto = planoCobre();
+    document.getElementById('ckAvisoPlano').hidden = !coberto;
+    document.getElementById('ckGrupoForma').style.display = coberto ? 'none' : 'block';
+    document.getElementById('ckBtnConfirmar').textContent = coberto ? 'Usar meu pacote' : 'Confirmar';
+
+    if (!coberto) montarFormas();
+    abrirModal('modalCheckout');
+}
+
+function montarFormas() {
+    const box = document.getElementById('ckFormas');
+    const opcoes = [
+        { valor: 'pix', icone: ICONE_PIX, titulo: 'PIX', desc: 'Pague pelo app do banco' },
+        { valor: 'cartao_loja', icone: ICONE_CARTAO, titulo: 'Cartão na barbearia', desc: 'Reserve agora e pague na maquininha' }
+    ];
+    box.innerHTML = opcoes.map((o, i) => `
+        <label class="forma${i === 0 ? ' selecionada' : ''}" onclick="selecionarForma(this)">
+            <input type="radio" name="formaPag" value="${o.valor}" ${i === 0 ? 'checked' : ''}>
+            <span class="f-ic">${o.icone}</span>
+            <span><span class="f-titulo">${o.titulo}</span><br><span class="f-desc">${o.desc}</span></span>
+        </label>`).join('');
+}
+
+function selecionarForma(el) {
+    document.querySelectorAll('#ckFormas .forma, #ckpFormas .forma').forEach(f => f.classList.remove('selecionada'));
+    el.classList.add('selecionada');
+    el.querySelector('input').checked = true;
+}
+
+async function confirmarCheckout() {
+    const data = document.getElementById('ckData').value;
+    if (!data) { toast('Escolha data e hora!', 'erro'); return; }
+    if (new Date(data) < new Date()) { toast('Escolha uma data futura!', 'erro'); return; }
+
+    const coberto = planoCobre();
+    const formaEl = document.querySelector('input[name="formaPag"]:checked');
+    const forma = coberto ? 'plano' : (formaEl ? formaEl.value : 'cartao_loja');
+
+    try {
+        const r = await api('/api/agendamentos', {
+            method: 'POST',
+            body: JSON.stringify({
+                clienteId: cliente.id,
+                clienteNome: cliente.nome,
+                servico: itemCheckout.nome,
+                data_hora: data,
+                observacao: document.getElementById('ckObs').value,
+                forma_pagamento: forma
+            })
+        });
+        fecharModal('modalCheckout');
+
+        if (r.cobertoPorPlano) {
+            toast('Agendamento confirmado! Corte incluído no seu pacote.', 'sucesso');
+            carregarAssinatura();
+        } else if (forma === 'pix' && r.pix) {
+            abrirPix(r.pix, 'Corte: ' + itemCheckout.nome, () => { carregarAgendamentos(); carregarFila(); });
+        } else {
+            toast('Agendamento criado! Pague com cartão na barbearia.', 'sucesso');
+        }
+        carregarAgendamentos();
+        carregarFila();
+        irPara('meuscortes');
+    } catch (e) {
+        toast(e.message, 'erro');
+    }
+}
+
+/* ============ checkout plano ============ */
+function abrirCheckoutPlano(id) {
+    const p = planos.find(x => x.id === id);
+    if (!p) return;
+    itemCheckout = { tipo: 'plano', ...p };
+    document.getElementById('ckpNome').textContent = p.nome;
+    document.getElementById('ckpCortes').textContent = p.cortes_por_mes === 0 ? 'Cortes ilimitados' : (p.cortes_por_mes + ' cortes por mês');
+    document.getElementById('ckpValor').textContent = real(p.preco);
+    document.getElementById('ckpFormas').innerHTML = `
+        <label class="forma selecionada" onclick="selecionarForma(this)">
+            <input type="radio" name="formaPagPlano" value="pix" checked>
+            <span class="f-ic">${ICONE_PIX}</span>
+            <span><span class="f-titulo">PIX mensal</span><br><span class="f-desc">Pague a mensalidade pelo app do banco</span></span>
+        </label>
+        <label class="forma" onclick="selecionarForma(this)">
+            <input type="radio" name="formaPagPlano" value="loja">
+            <span class="f-ic">${ICONE_CARTAO}</span>
+            <span><span class="f-titulo">Ativar na barbearia</span><br><span class="f-desc">Assine agora e pague a 1ª mensalidade na loja</span></span>
+        </label>`;
+    abrirModal('modalCheckoutPlano');
+}
+
+async function confirmarAssinatura() {
+    const formaEl = document.querySelector('input[name="formaPagPlano"]:checked');
+    const forma = formaEl ? formaEl.value : 'pix';
+    try {
+        const r = await api('/api/assinar', {
+            method: 'POST',
+            body: JSON.stringify({ clienteId: cliente.id, planoId: itemCheckout.id, forma })
+        });
+        fecharModal('modalCheckoutPlano');
+        if (forma === 'pix' && r.pix) {
+            abrirPix(r.pix, 'Assinatura: ' + itemCheckout.nome, () => { carregarAssinatura(); carregarAgendamentos(); });
+        } else {
+            toast('Assinatura registrada! Ative pagando na barbearia.', 'sucesso');
+        }
+        carregarAssinatura();
+    } catch (e) {
+        toast(e.message, 'erro');
+    }
+}
+
+/* ============ PIX — confirmação REAL ============ */
+function abrirPix(pix, descricao, aoPagar) {
+    pixAoPagar = aoPagar || null;
+    window._pixAtual = pix;
+    const partes = real(pix.valor).split(',');
+    // MP configurado → confirma sozinho (de verdade, pelo banco)
+    // chave direta → cliente avisa que pagou e a barbearia confirma
+    const ehMp = pix.modo === 'mp';
+    document.getElementById('pixConteudo').innerHTML = `
+        <div style="text-align:center;margin-bottom:.6rem">
+            <div style="font-size:.85rem;color:var(--texto-suave)">${esc(descricao)}</div>
+            <div style="font-size:2rem;font-weight:800;color:var(--ouro-escuro)">${partes[0]}<span style="font-size:1.1rem">,${partes[1]}</span></div>
+        </div>
+        <div class="pix-caixa">
+            <img class="pix-qr" src="${pix.qrCode || ''}" alt="QR Code PIX" onerror="this.style.display='none'">
+            <textarea class="pix-codigo" id="pixCopia" readonly>${esc(pix.copiaECola)}</textarea>
+            <button class="btn-mini" style="margin-top:.6rem" onclick="copiarPix()">📋 Copiar código PIX</button>
+            ${ehMp
+                ? '<div class="pix-status"><span class="pulsando">⏳ Aguardando pagamento… o Mercado Pago confirma sozinho quando o banco aprovar.</span></div>'
+                : `<div class="pix-status"><span class="pulsando">⏳ Pague pelo app do banco e toque no botão abaixo quando terminar.</span></div>
+                   <button class="btn-mini" style="margin-top:.7rem;background:#fff;border:1.5px solid rgba(30,158,90,.5);color:var(--verde)" onclick="aviseiPix()">✅ Já paguei</button>`}
+        </div>`;
+    abrirModal('modalPix');
+
+    clearInterval(pixTimer);
+    pixTimer = setInterval(async () => {
+        try {
+            const s = await api('/api/pix/status/' + pix.txid);
+            if (s.status === 'pago') pixConfirmado();
+            else if (s.status === 'cancelado') { fecharPix(); toast('Pagamento cancelado.', 'erro'); }
+        } catch (e) { /* tenta de novo */ }
+    }, 3000);
+}
+
+async function aviseiPix() {
+    if (!window._pixAtual) return;
+    try {
+        const r = await api('/api/pagamento/pix/aviso', { method: 'POST', body: JSON.stringify({ txid: window._pixAtual.txid }) });
+        if (r.status === 'pago') { pixConfirmado(); return; }
+        toast('Aviso enviado! A barbearia vai conferir e confirmar em instantes.', 'sucesso');
+    } catch (e) { toast(e.message, 'erro'); }
+}
+
+function pixConfirmado() {
+    clearInterval(pixTimer);
+    document.getElementById('pixConteudo').innerHTML = `
+        <div class="pix-sucesso">
+            <div class="check">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <h3 style="font-size:1.25rem">Pagamento confirmado!</h3>
+            <p style="color:var(--texto-suave);margin:.5rem 0 1.3rem;font-size:.92rem">Identificamos seu PIX e tudo já está garantido.</p>
+            <button class="btn-bloco" onclick="fecharPix()">Concluir</button>
+        </div>`;
+    if (pixAoPagar) { try { pixAoPagar(); } catch (e) {} pixAoPagar = null; }
+}
+
+function fecharPix() {
+    clearInterval(pixTimer);
+    fecharModal('modalPix');
+}
+
+function copiarPix() {
+    const texto = document.getElementById('pixCopia').value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto)
+            .then(() => toast('Código PIX copiado!', 'sucesso'))
+            .catch(() => fallbackCopiar());
+    } else fallbackCopiar();
+}
+function fallbackCopiar() {
+    const el = document.getElementById('pixCopia');
+    el.select(); document.execCommand('copy');
+    toast('Código PIX copiado!', 'sucesso');
+}
+
+/* ============ meus cortes ============ */
+const ROTULO_STATUS = {
+    aguardando: ['Aguardando', 'badge-ouro'],
+    confirmado: ['Confirmado', 'badge-verde'],
+    done: ['Finalizado', 'badge-azul'],
+    canceled: ['Cancelado', 'badge-vermelho']
+};
+const ROTULO_FORMA = {
+    pix: 'PIX', cartao_loja: 'Cartão na loja', cartao_online: 'Cartão online', plano: 'Pelo pacote'
+};
+
+async function carregarAgendamentos() {
+    if (!cliente) return;
+    const box = document.getElementById('listaAgendamentos');
+    try {
+        const lista = await api(`/api/agendamentos/cliente/${cliente.id}`);
+        if (!lista.length) {
+            box.innerHTML = `<div class="vazio-caixa"><span class="emoji">💈</span>Você ainda não tem cortes agendados.<br>Toque em <strong>Agendar</strong> para marcar o primeiro.</div>`;
+            return;
+        }
+        box.innerHTML = lista.map(a => {
+            const [st, stCls] = ROTULO_STATUS[a.status] || [a.status, 'badge-cinza'];
+            const pago = a.forma_pagamento === 'pix' && a.pix_status === 'pago';
+            const podePagar = a.forma_pagamento === 'pix' && a.status === 'aguardando' && !pago;
+            const podeCancelar = a.status === 'aguardando';
+            const dt = new Date(a.data_hora).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+            return `
+            <div class="item-lista">
+                <div class="item-info">
+                    <span class="item-ic">${ICONE_TESOURA}</span>
+                    <div>
+                        <div class="item-titulo">${esc(a.servico)}</div>
+                        <div class="item-sub">
+                            <span>${ICONE_RELOGIO} ${dt}</span>
+                            <span class="badge ${stCls}">${st}</span>
+                            ${a.forma_pagamento ? `<span class="badge badge-cinza">${ROTULO_FORMA[a.forma_pagamento] || a.forma_pagamento}${a.forma_pagamento === 'pix' && pago ? ' · pago' : ''}</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+                <div class="item-acoes">
+                    ${podePagar ? `<button class="btn-mini" onclick="pagarPixAgendamento(${a.id})">Pagar PIX</button>` : ''}
+                    ${podeCancelar ? `<button class="btn-mini perigo" onclick="cancelarAgendamento(${a.id})">Cancelar</button>` : ''}
+                </div>
+            </div>`;
+        }).join('');
+    } catch (e) {
+        box.innerHTML = `<div class="vazio-caixa"><span class="emoji">⚠️</span>${esc(e.message)}</div>`;
+    }
+}
+
+async function pagarPixAgendamento(id) {
+    try {
+        const r = await api('/api/pagamento/pix', { method: 'POST', body: JSON.stringify({ agendamentoId: id }) });
+        abrirPix(r, 'Pagamento do corte', () => { carregarAgendamentos(); carregarFila(); });
+    } catch (e) { toast(e.message, 'erro'); }
+}
+
+async function cancelarAgendamento(id) {
+    if (!confirm('Cancelar este agendamento?')) return;
+    try {
+        await api(`/api/agendamentos/${id}`, { method: 'PUT', body: JSON.stringify({ status: 'canceled' }) });
+        toast('Agendamento cancelado.');
+        carregarAgendamentos();
+        carregarFila();
+    } catch (e) { toast(e.message, 'erro'); }
+}
+
+/* ============ assinatura ============ */
+const ROTULO_ASS = { ativa: ['Ativa', 'badge-verde'], aguardando: ['Aguardando pagamento', 'badge-ouro'], cancelada: ['Cancelada', 'badge-vermelho'] };
+
+async function carregarAssinatura() {
+    if (!cliente) return;
+    const box = document.getElementById('conteudoAssinatura');
+    try {
+        const d = await api(`/api/assinatura/minha/${cliente.id}`);
+        if (!d.assinatura) {
+            minhaAssinatura = null;
+            box.innerHTML = `<div class="vazio-caixa"><span class="emoji">👑</span>Você ainda não tem pacote ativo.<br>Escolha um em <strong>Assinar pacote</strong>.</div>`;
+            return;
+        }
+        const a = d.assinatura;
+        minhaAssinatura = a;
+        const [st, stCls] = ROTULO_ASS[a.status] || [a.status, 'badge-cinza'];
+        const limite = a.cortes_por_mes;
+        const usados = a.cortes_usados_mes || 0;
+        const restantes = limite === 0 ? 'ilimitados' : Math.max(0, limite - usados);
+
+        let html = `
+        <div class="painel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap">
+                <div>
+                    <h3 style="margin-bottom:.3rem">👑 ${esc(a.plano_nome || 'Pacote')}</h3>
+                    <div class="linha-info"><span class="rot">Mensalidade</span><span class="val" style="color:var(--ouro-escuro)">${real(a.plano_preco)}</span></div>
+                    <div class="linha-info"><span class="rot">Cortes usados no mês</span><span class="val">${usados}${limite === 0 ? '' : ' de ' + limite} <small style="color:var(--texto-suave)">(restam ${restantes})</small></span></div>
+                    ${a.proxima_cobranca ? `<div class="linha-info"><span class="rot">Próxima cobrança</span><span class="val">${new Date(a.proxima_cobranca).toLocaleDateString('pt-BR')}</span></div>` : ''}
+                </div>
+                <span class="badge ${stCls}">${st}</span>
+            </div>
+            ${a.status !== 'cancelada' ? `<button class="btn-mini perigo" style="margin-top:.8rem" onclick="cancelarAssinatura()">Cancelar assinatura</button>` : ''}
+        </div>`;
+
+        const cobrancas = d.cobrancas || [];
+        if (cobrancas.length) {
+            html += `<div class="painel"><h3>${ICONE_PIX} Cobranças mensais</h3>` + cobrancas.map(c => {
+                const [cs, cc] = { pendente: ['Pendente', 'badge-ouro'], atrasado: ['Atrasada', 'badge-vermelho'], pago: ['Paga', 'badge-verde'], cancelada: ['Cancelada', 'badge-cinza'] }[c.status] || [c.status, 'badge-cinza'];
+                const podePagar = c.status === 'pendente' || c.status === 'atrasado';
+                return `
+                <div class="item-lista" style="border:none;background:var(--faixa);margin-bottom:.55rem">
+                    <div class="item-info">
+                        <div>
+                            <div class="item-titulo">Mensalidade · ${real(c.valor)}</div>
+                            <div class="item-sub">
+                                <span>Venc. ${c.vencimento ? new Date(c.vencimento).toLocaleDateString('pt-BR') : '-'}</span>
+                                <span class="badge ${cc}">${cs}</span>
+                            </div>
+                        </div>
+                    </div>
+                    ${podePagar ? `<button class="btn-mini" onclick="pagarCobranca(${c.id})">Pagar PIX</button>` : ''}
+                </div>`;
+            }).join('') + '</div>';
+        }
+        box.innerHTML = html;
+    } catch (e) {
+        box.innerHTML = `<div class="vazio-caixa"><span class="emoji">⚠️</span>${esc(e.message)}</div>`;
+    }
+}
+
+async function pagarCobranca(id) {
+    try {
+        const r = await api(`/api/cobranca/${id}/pix`, { method: 'POST', body: JSON.stringify({ clienteId: cliente.id }) });
+        abrirPix(r, 'Mensalidade do pacote', () => { carregarAssinatura(); carregarAgendamentos(); });
+    } catch (e) { toast(e.message, 'erro'); }
+}
+
+async function cancelarAssinatura() {
+    if (!confirm('Cancelar sua assinatura? Os cortes param a partir do próximo mês.')) return;
+    try {
+        await api('/api/assinatura/cancelar', { method: 'POST', body: JSON.stringify({ clienteId: cliente.id }) });
+        toast('Assinatura cancelada.');
+        carregarAssinatura();
+        carregarAgendamentos();
+    } catch (e) { toast(e.message, 'erro'); }
+}
+
+/* ============ perfil ============ */
+function atualizarPerfilTela() {
+    if (!cliente) return;
+    document.getElementById('perfilNome').value = cliente.nome || '';
+    document.getElementById('perfilEmail').value = cliente.email || '';
+    document.getElementById('perfilTelefone').value = cliente.telefone || '';
+}
+
+async function atualizarPerfil() {
+    const telefone = document.getElementById('perfilTelefone').value.trim();
+    try {
+        const r = await api(`/api/clientes/${cliente.id}`, { method: 'PUT', body: JSON.stringify({ telefone }) });
+        cliente = r.cliente;
+        localStorage.setItem(CHAVE, JSON.stringify(cliente));
+        toast('Telefone salvo!', 'sucesso');
+    } catch (e) { toast(e.message, 'erro'); }
+}
+
+async function carregarEstatisticas() {
+    if (!cliente) return;
+    try {
+        const c = await api(`/api/clientes/${cliente.id}`);
+        document.getElementById('statCortes').textContent = c.total_cortes || 0;
+        document.getElementById('statGratis').textContent = c.cortes_gratis || 0;
+        document.getElementById('statPontos').textContent = c.pontos || 0;
+    } catch (e) { /* silencioso */ }
+}
+
+/* ============ início ============ */
+if (carregarSessao()) {
+    // admin com sessão de cliente → vai pro painel
+    if (cliente && cliente.is_admin) {
+        window.location.replace('/admin');
+    } else {
+        iniciarApp();
+    }
+} else {
+    aplicarSessaoNaTela();
+    mostrarLogin();
+    alternarLogin('entrar');
+    carregarFila(); // mostra a fila geral mesmo sem login
+}
+
+/* PWA — só registra quando servido por http(s) */
+(function () {
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+    }
+})();
+</script>
+</body>
+</html>

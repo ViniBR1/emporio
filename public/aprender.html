@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área do Aluno — Empório Barbe</title>
+    <meta name="theme-color" content="#ffffff">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <style>
+/* ===== CSS compartilhado (app.css embutido — funciona offline) ===== */
+/* ============================================================
+   EMPÓRIO BARBE v4 — Sistema de design fluido compartilhado
+   Paleta oficial: BRANCO · PRETO · DOURADO
+   Usado por: index, mercado, cursos, curso, aprender, loja
+   ============================================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    /* dourado (contraste calibrado para fundo branco) */
+    --ouro: #c9992e;
+    --ouro-claro: #e9cf8f;
+    --ouro-escuro: #a87b1f;
+    /* neutros */
+    --preto: #ffffff;          /* fundo da página (branco) */
+    --carvao: #f6f4f0;         /* faixas alternadas */
+    --card: #ffffff;
+    --card-hover: #fffdf6;
+    --borda: #e8e4dc;
+    --borda-claro: #d9d3c7;
+    --ink: #131210;            /* preto de verdade (texto/dark sections) */
+    --texto: #171511;
+    --texto-suave: #6f6a61;
+    --verde: #1e9e5a;
+    --verde-esc: #157a44;
+    --vermelho: #d64533;
+    --azul: #2f7fd0;
+    --roxo: #8e5ab1;
+    --raio: 24px;
+    --raio-sm: 14px;
+    --sombra: 0 10px 34px rgba(24, 18, 6, .10);
+    --sombra-ouro: 0 8px 26px rgba(201, 153, 46, .28);
+    --grad-ouro: linear-gradient(135deg, #ecd27c 0%, #d2a52c 52%, #b98b1d 100%);
+    --max: 1240px;
+}
+
+html { scroll-behavior: smooth; }
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--preto);
+    color: var(--texto);
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+
+.container { width: min(100% - 2.5rem, var(--max)); margin-inline: auto; min-width: 0; }
+
+/* ---------- Tipografia fluida ---------- */
+h1, h2, h3, h4 { line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+h1 { font-size: clamp(1.9rem, 1.2rem + 3.4vw, 3.6rem); }
+h2 { font-size: clamp(1.5rem, 1.1rem + 2vw, 2.4rem); }
+h3 { font-size: clamp(1.15rem, 1rem + .8vw, 1.5rem); }
+.ouro-txt { background: var(--grad-ouro); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.suave { color: var(--texto-suave); }
+
+/* Seção escura (preto) para destaques */
+.secao-escura { background: var(--ink); color: #f5f2ea; }
+.secao-escura .suave { color: rgba(245, 242, 234, .62); }
+.secao-escura .card { background: #1d1b17; border-color: #322e26; color: #f5f2ea; }
+
+/* ---------- Cabeçalho ---------- */
+.topo {
+    position: sticky; top: 0; z-index: 200;
+    background: rgba(255, 255, 255, .88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--borda);
+}
+.topo-inner {
+    width: min(100% - 2rem, var(--max));
+    margin-inline: auto;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; padding: .7rem 0;
+}
+.marca {
+    display: flex; align-items: center; gap: .55rem;
+    font-weight: 800; font-size: 1.15rem; letter-spacing: -.02em; cursor: pointer;
+    transition: transform .25s; color: var(--texto);
+}
+.marca:hover { transform: scale(1.03); }
+.marca .logo-icone {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: var(--grad-ouro); color: #241a08;
+    display: grid; place-items: center; font-size: 1.05rem;
+    box-shadow: var(--sombra-ouro);
+}
+.nav-principal { display: flex; gap: .25rem; align-items: center; flex-wrap: wrap; }
+.nav-principal a {
+    padding: .45rem .85rem; border-radius: 999px; font-size: .92rem; font-weight: 600;
+    color: var(--texto-suave); transition: .25s; cursor: pointer; white-space: nowrap;
+}
+.nav-principal a:hover { color: var(--ouro-escuro); background: rgba(201, 153, 46, .10); }
+.nav-principal a.ativo { color: var(--ouro-escuro); background: rgba(201, 153, 46, .16); }
+.btn-menu-mobile {
+    display: none; background: var(--card); border: 1px solid var(--borda); color: var(--texto);
+    width: 42px; height: 42px; border-radius: 12px; font-size: 1.1rem; cursor: pointer;
+}
+
+/* ---------- Botões ---------- */
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    background: var(--grad-ouro); color: #241a08; border: none; cursor: pointer;
+    padding: .72rem 1.5rem; border-radius: 999px; font-weight: 700; font-size: .95rem;
+    transition: transform .22s, box-shadow .22s, filter .22s; white-space: nowrap;
+    box-shadow: 0 3px 14px rgba(201, 153, 46, .22);
+}
+.btn:hover { transform: translateY(-2px) scale(1.02); box-shadow: var(--sombra-ouro); }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-outline { background: transparent; border: 1.5px solid var(--ouro-escuro); color: var(--ouro-escuro); box-shadow: none; }
+.btn-outline:hover { background: rgba(201, 153, 46, .12); box-shadow: none; }
+.btn-ghost { background: var(--card); border: 1px solid var(--borda); color: var(--texto); box-shadow: none; }
+.btn-ghost:hover { border-color: var(--ouro); color: var(--ouro-escuro); box-shadow: none; }
+.btn-preto { background: var(--ink); color: #f5f2ea; box-shadow: none; }
+.btn-preto:hover { background: #2a2822; box-shadow: 0 8px 24px rgba(0, 0, 0, .22); }
+.btn-sm { padding: .38rem .9rem; font-size: .82rem; }
+.btn-lg { padding: .95rem 2.2rem; font-size: 1.05rem; }
+.btn-verde { background: linear-gradient(135deg, #3fbf77, #1e9e5a); color: #ffffff; }
+.btn-vermelho { background: linear-gradient(135deg, #ff7b6f, #d64533); color: #fff; }
+.btn-bloco { width: 100%; }
+
+/* ---------- Cards e grids fluidos ---------- */
+.card {
+    background: var(--card); border: 1px solid var(--borda); border-radius: var(--raio);
+    padding: 1.4rem; transition: border-color .25s, transform .25s, box-shadow .25s, background .25s;
+    min-width: 0;
+}
+.card-hover:hover { transform: translateY(-5px); border-color: rgba(201, 153, 46, .55); box-shadow: var(--sombra); background: var(--card-hover); }
+
+.grid-fluida { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.grid-fluida-larga { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.grid-auto { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+
+/* ---------- Badges e selos ---------- */
+.badge {
+    display: inline-flex; align-items: center; gap: .35rem;
+    padding: .22rem .7rem; border-radius: 999px; font-size: .74rem; font-weight: 700;
+    letter-spacing: .02em; white-space: nowrap;
+}
+.badge-ouro { background: rgba(201, 153, 46, .14); color: var(--ouro-escuro); border: 1px solid rgba(201, 153, 46, .4); }
+.badge-verde { background: rgba(30, 158, 90, .12); color: var(--verde-esc); border: 1px solid rgba(30, 158, 90, .35); }
+.badge-vermelho { background: rgba(214, 69, 51, .12); color: var(--vermelho); border: 1px solid rgba(214, 69, 51, .3); }
+.badge-azul { background: rgba(47, 127, 208, .12); color: var(--azul); border: 1px solid rgba(47, 127, 208, .3); }
+.badge-cinza { background: rgba(0, 0, 0, .05); color: var(--texto-suave); border: 1px solid var(--borda); }
+.badge-roxo { background: rgba(142, 90, 177, .12); color: var(--roxo); border: 1px solid rgba(142, 90, 177, .35); }
+
+.selo-oficial {
+    background: var(--grad-ouro); color: #241a08; padding: .2rem .65rem; border-radius: 999px;
+    font-size: .7rem; font-weight: 800; display: inline-flex; align-items: center; gap: .3rem;
+}
+
+/* ---------- Formulários ---------- */
+.campo { margin-bottom: 1rem; }
+.campo label { display: block; font-size: .85rem; font-weight: 600; color: var(--texto-suave); margin-bottom: .35rem; }
+.campo input, .campo select, .campo textarea {
+    width: 100%; background: #fbfaf7; border: 1.5px solid var(--borda); color: var(--texto);
+    border-radius: var(--raio-sm); padding: .7rem .9rem; font-size: .95rem; font-family: inherit;
+    transition: border-color .25s, box-shadow .25s;
+}
+.campo input:focus, .campo select:focus, .campo textarea:focus {
+    outline: none; border-color: var(--ouro); box-shadow: 0 0 0 3px rgba(201, 153, 46, .18);
+}
+.campo textarea { resize: vertical; min-height: 90px; }
+.campo .dica { font-size: .78rem; color: var(--texto-suave); margin-top: .3rem; }
+
+/* ---------- Modal ---------- */
+.modal-fundo {
+    position: fixed; inset: 0; background: rgba(19, 18, 16, .5); 
+    z-index: 500; display: grid; place-items: center; padding: 1rem;
+    opacity: 0; pointer-events: none; transition: opacity .28s;
+}
+.modal-fundo.aberto { opacity: 1; pointer-events: auto; }
+.modal {
+    background: var(--card); border: 1px solid var(--borda-claro); border-radius: 22px;
+    width: min(100%, 560px); max-height: 90vh; overflow-y: auto; padding: 1.6rem;
+    transform: translateY(24px) scale(.97); transition: transform .3s; box-shadow: var(--sombra);
+}
+.modal-fundo.aberto .modal { transform: none; }
+.modal-largo { width: min(100%, 760px); }
+.modal-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.1rem; }
+.modal-topo h3 { font-size: 1.25rem; }
+.fechar-modal {
+    background: var(--carvao); border: 1px solid var(--borda); color: var(--texto-suave);
+    width: 36px; height: 36px; border-radius: 10px; cursor: pointer; font-size: 1rem; transition: .2s;
+}
+.fechar-modal:hover { color: var(--vermelho); border-color: var(--vermelho); }
+
+/* ---------- Toast ---------- */
+.toast {
+    position: fixed; bottom: 1.4rem; left: 50%; transform: translateX(-50%) translateY(140%);
+    background: #ffffff; border: 1px solid var(--borda-claro); color: var(--texto);
+    padding: .85rem 1.4rem; border-radius: 14px; z-index: 900; box-shadow: 0 16px 44px rgba(24, 18, 6, .22);
+    font-weight: 600; font-size: .92rem; max-width: min(92vw, 480px); text-align: center;
+    transition: transform .35s cubic-bezier(.2, .9, .3, 1.2);
+}
+.toast.visivel { transform: translateX(-50%) translateY(0); }
+.toast.sucesso { border-color: rgba(30, 158, 90, .55); }
+.toast.erro { border-color: rgba(214, 69, 51, .55); }
+
+/* ---------- Skeleton ---------- */
+.skeleton {
+    background: linear-gradient(100deg, #f1efe9 40%, #faf8f4 50%, #f1efe9 60%);
+    background-size: 200% 100%; animation: brilho 1.3s infinite; border-radius: var(--raio-sm);
+}
+@keyframes brilho { to { background-position: -200% 0; } }
+
+/* ---------- Animação de entrada ---------- */
+.revelar { opacity: 0; transform: translateY(26px); transition: opacity .6s ease, transform .6s ease; }
+.revelar.visivel { opacity: 1; transform: none; }
+
+/* ---------- Tabelas ---------- */
+.tabela-envolve { overflow-x: auto; border-radius: var(--raio-sm); border: 1px solid var(--borda); min-width: 0; }
+table.tabela { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 540px; }
+.tabela th {
+    text-align: left; padding: .7rem .9rem; background: var(--carvao); color: var(--texto-suave);
+    font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--borda);
+    white-space: nowrap;
+}
+.tabela td { padding: .75rem .9rem; border-bottom: 1px solid var(--borda); vertical-align: middle; }
+.tabela tr:last-child td { border-bottom: none; }
+.tabela tbody tr { transition: background .2s; }
+.tabela tbody tr:hover { background: rgba(201, 153, 46, .05); }
+
+/* ---------- Estado vazio ---------- */
+.vazio { text-align: center; padding: 3rem 1rem; color: var(--texto-suave); }
+.vazio .icone { font-size: 2.6rem; margin-bottom: .6rem; opacity: .5; }
+
+/* ---------- PIX ---------- */
+.pix-caixa {
+    background: var(--carvao); border: 1.5px dashed rgba(201, 153, 46, .6); border-radius: var(--raio);
+    padding: 1.4rem; text-align: center;
+}
+.pix-qr { width: 230px; height: 230px; margin: .8rem auto; border-radius: 14px; background: #fff; padding: 10px; }
+.copia-cola {
+    background: var(--card); border: 1px solid var(--borda-claro); border-radius: var(--raio-sm);
+    padding: .65rem .8rem; font-size: .74rem; color: var(--texto-suave); word-break: break-all;
+    text-align: left; margin: .6rem 0; max-height: 70px; overflow-y: auto;
+}
+.pulsando { animation: pulsar 1.6s infinite; }
+@keyframes pulsar { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* ---------- Rodapé (preto) ---------- */
+.rodape { border-top: 1px solid var(--ink); margin-top: 4rem; padding: 2.8rem 0 2rem; background: var(--ink); color: #f5f2ea; }
+.rodape-grid { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.rodape h4 { font-size: .95rem; margin-bottom: .7rem; color: #ffffff; }
+.rodape .marca { color: #ffffff; }
+.rodape a, .rodape p { color: rgba(245, 242, 234, .66); font-size: .88rem; display: block; padding: .18rem 0; transition: .2s; }
+.rodape a:hover { color: var(--ouro-claro); }
+.rodape-base { text-align: center; color: rgba(245, 242, 234, .55); font-size: .8rem; margin-top: 2rem; padding-top: 1.4rem; border-top: 1px solid #2c2925; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 860px) {
+    .btn-menu-mobile { display: grid; place-items: center; }
+    .nav-principal {
+        display: none; position: absolute; top: 100%; left: 0; right: 0;
+        background: var(--card); border-bottom: 1px solid var(--borda);
+        flex-direction: column; align-items: stretch; padding: .8rem 1.2rem 1.1rem; gap: .15rem;
+        box-shadow: var(--sombra);
+    }
+    .nav-principal.aberto { display: flex; }
+    .nav-principal a { padding: .7rem 1rem; border-radius: 12px; font-size: 1rem; }
+}
+@media (max-width: 560px) {
+    .grid-fluida { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .8rem; }
+    .card { padding: 1rem; }
+    .modal { padding: 1.2rem; }
+}
+
+/* ---------- Cabeçalho com Entrar ---------- */
+.topo-acoes { display: flex; align-items: center; gap: .6rem; }
+.btn-entrar-topo {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: var(--grad-ouro); color: #241a08;
+    padding: .58rem 1.4rem; border-radius: 999px;
+    font-weight: 800; font-size: .92rem; white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(201, 153, 46, .3);
+    transition: transform .2s, box-shadow .2s;
+    border: none; cursor: pointer;
+}
+.btn-entrar-topo:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(201, 153, 46, .42); }
+.btn-entrar-topo svg { width: 15px; height: 15px; }
+
+/* ---------- Navegação inferior (todas as páginas) ---------- */
+.nav-baixo {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 400;
+    background: rgba(255, 255, 255, .95);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--borda);
+    padding: .45rem 0 calc(.5rem + env(safe-area-inset-bottom));
+}
+.nav-baixo-inner {
+    display: flex; align-items: center; justify-content: space-around;
+    max-width: 640px; margin: 0 auto; padding: 0 .6rem;
+}
+.nav-baixo .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: .2rem;
+    font-size: .62rem; font-weight: 700; color: var(--texto-suave);
+    padding: .35rem .45rem; border-radius: 14px; transition: color .2s;
+    min-width: 0; cursor: pointer; background: none; border: none;
+}
+.nav-baixo .nav-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-baixo .nav-item svg { width: 21px; height: 21px; }
+.nav-baixo .nav-item:hover, .nav-baixo .nav-item.ativo { color: var(--ouro-escuro); }
+.nav-fab {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: var(--grad-ouro); color: #241a08;
+    display: grid; place-items: center;
+    margin-top: -26px; flex-shrink: 0;
+    box-shadow: 0 10px 26px rgba(201, 153, 46, .45), 0 0 0 6px #fff;
+    border: none; cursor: pointer;
+    transition: transform .2s;
+}
+.nav-fab:hover { transform: translateY(-3px); }
+.nav-fab:active { transform: scale(.95); }
+.nav-fab svg { width: 25px; height: 25px; }
+.nav-fab-rotulo { text-align: center; font-size: .62rem; font-weight: 800; color: var(--ink); margin-top: .14rem; }
+
+</style>
+    <style>
+        .login-caixa { max-width: 430px; margin: clamp(2.5rem, 8vw, 5rem) auto; }
+        .login-caixa .card { padding: 2.2rem; }
+
+        .meus-curso-card { display: flex; flex-direction: column; }
+        .curso-thumb { aspect-ratio: 16/7.5; border-radius: 14px; background: var(--carvao); display: grid; place-items: center; font-size: 2.2rem; overflow: hidden; margin-bottom: .9rem; position: relative; }
+        .curso-thumb img { width: 100%; height: 100%; object-fit: contain; padding: .7rem; }
+        .barra-progresso { height: 8px; border-radius: 99px; background: var(--carvao); overflow: hidden; margin-top: .8rem; }
+        .barra-progresso > div { height: 100%; background: var(--grad-ouro); border-radius: 99px; transition: width .6s; }
+
+        /* ---------- PLAYER ---------- */
+        .player-layout { display: grid; grid-template-columns: 1fr 340px; gap: 1.4rem; margin-top: 1.2rem; align-items: start; }
+        .video-moldura { aspect-ratio: 16/9; border-radius: var(--raio); overflow: hidden; background: #000; border: 1px solid var(--borda-claro); }
+        .video-moldura iframe, .video-moldura video { width: 100%; height: 100%; border: 0; display: block; }
+        .player-lateral { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--card); }
+        .aula-btn { display: flex; gap: .7rem; width: 100%; text-align: left; align-items: center; padding: .68rem 1rem; background: transparent; border: none; border-bottom: 1px solid rgba(45,41,38,.5); color: var(--texto); cursor: pointer; transition: .18s; font-size: .88rem; }
+        .aula-btn:hover { background: rgba(245,176,65,.06); }
+        .aula-btn.ativa { background: rgba(245,176,65,.13); }
+        .aula-btn .ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex-shrink: 0; font-size: .8rem; background: rgba(245,176,65,.12); color: var(--ouro); }
+        .aula-btn .ic.live { background: rgba(231,76,60,.15); color: #ff8f84; }
+        .aula-btn .ic.texto { background: rgba(52,152,219,.12); color: #7dc4f0; }
+        .aula-btn .ic.feito { background: rgba(46,204,113,.15); color: var(--verde); }
+        .modulo-titulo-lateral { padding: .8rem 1rem .4rem; font-size: .74rem; text-transform: uppercase; letter-spacing: .07em; color: var(--texto-suave); font-weight: 800; }
+
+        .texto-aula { background: var(--card); border: 1px solid var(--borda); border-radius: var(--raio); padding: 1.6rem; line-height: 1.8; white-space: pre-wrap; }
+
+        /* chat ao vivo */
+        .chat-box { display: flex; flex-direction: column; height: 420px; border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; margin-top: 1.2rem; background: var(--carvao); }
+        .chat-msgs { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: .55rem; }
+        .chat-msg { background: var(--card); border: 1px solid rgba(45,41,38,.6); border-radius: 12px; padding: .55rem .85rem; font-size: .86rem; max-width: 88%; }
+        .chat-msg b { color: var(--ouro); font-size: .78rem; }
+        .chat-msg .hora { color: var(--texto-suave); font-size: .68rem; margin-left: .4rem; }
+        .chat-envio { display: flex; gap: .5rem; padding: .7rem; border-top: 1px solid var(--borda); }
+        .chat-envio input { flex: 1; background: var(--card); border: 1px solid var(--borda); color: var(--texto); border-radius: 999px; padding: .6rem 1rem; font-size: .88rem; }
+        .chat-envio input:focus { outline: none; border-color: var(--ouro); }
+
+        .badge-live-grande { display: inline-flex; align-items: center; gap: .5rem; background: rgba(231,76,60,.15); border: 1px solid rgba(231,76,60,.45); color: #ff9c93; padding: .45rem 1.1rem; border-radius: 999px; font-weight: 800; }
+
+        @media (max-width: 980px) {
+            .player-layout { grid-template-columns: 1fr; }
+            .player-lateral { position: static; max-height: 420px; }
+        }
+    </style>
+    <style>body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }</style>
+</head>
+<body>
+
+    
+    <header class="topo">
+        <div class="topo-inner">
+            <div class="marca" onclick="location.href='/'">
+                <span class="logo-icone"><svg viewBox="0 0 24 24" fill="none" stroke="#241a08" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></svg></span>
+                <span style="font-weight:800;font-size:1.15rem">Empório <span class="ouro-txt">Barbe</span><span style="display:block;font-size:.6rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--texto-suave)">barbearia</span></span>
+            </div>
+            <div class="topo-acoes">
+                <a class="btn-entrar-topo" href="/cliente" id="btnEntrarTopo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    <span id="rotuloEntrar">Entrar</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- LOGIN -->
+    <main class="container login-caixa" id="telaLogin" style="display:none">
+        <div class="card">
+            <div style="text-align:center;margin-bottom:1.6rem">
+                <div style="font-size:2.6rem">🎓</div>
+                <h2 style="margin-top:.4rem">Área do aluno</h2>
+                <p class="suave" style="font-size:.9rem">Acesse seus cursos com o e-mail usado na inscrição e o código de acesso.</p>
+            </div>
+            <div class="campo"><label>E-mail</label><input id="loginEmail" type="email" placeholder="voce@email.com"></div>
+            <div class="campo"><label>Código de acesso</label><input id="loginCodigo" placeholder="Ex.: AB12CD34" style="text-transform:uppercase"></div>
+            <button class="btn btn-bloco btn-lg" onclick="entrar()">Entrar nos meus cursos</button>
+            <p class="suave" style="text-align:center;font-size:.82rem;margin-top:1rem">
+                Perdeu o código? Ele aparece na confirmação do pagamento. <a href="/cursos" style="color:var(--ouro)">Ver cursos</a>
+            </p>
+        </div>
+    </main>
+
+    <!-- LISTA DE CURSOS -->
+    <main class="container" id="telaCursos" style="display:none;padding:2rem 0 5rem">
+        <div class="secao-cab">
+            <div>
+                <h1>Olá, <span class="ouro-txt" id="nomeAluno">aluno</span> 👋</h1>
+                <p class="suave">Continue de onde parou.</p>
+            </div>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+                <a href="/cursos" class="btn btn-ghost">+ Novo curso</a>
+                <button class="btn btn-outline" onclick="sairAluno()">Sair</button>
+            </div>
+        </div>
+        <div class="grid-fluida-larga" id="gridMeusCursos"></div>
+    </main>
+
+    <!-- PLAYER -->
+    <main class="container" id="telaPlayer" style="display:none;padding-bottom:5rem">
+        <button class="btn btn-ghost btn-sm" onclick="voltarLista()" style="margin-top:1.2rem">← Meus cursos</button>
+        <div class="player-layout">
+            <div>
+                <div id="playerPrincipal"></div>
+                <div id="chatContainer"></div>
+            </div>
+            <aside class="player-lateral" id="lateralAulas"></aside>
+        </div>
+    </main>
+
+    <footer class="rodape">
+        <div class="container"><div class="rodape-base">© <span id="anoAtual">2026</span> Empório Barbe — Escola do barbeiro moderno.</div></div>
+    </footer>
+
+    <script>
+/* ===== JS compartilhado (app.js embutido — funciona offline) ===== */
+/* ============================================================
+   EMPÓRIO BARBE v3 — JS compartilhado
+   Helpers de API, toast, formatação, checkout PIX com
+   validação automática (polling) e comprovante E2E.
+   ============================================================ */
+
+async function api(url, opcoes = {}) {
+    try {
+        const r = await fetch(url, {
+            headers: { 'Content-Type': 'application/json', ...(opcoes.headers || {}) },
+            ...opcoes
+        });
+        const dado = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(dado.error || 'Erro na requisição');
+        return dado;
+    } catch (e) {
+        throw e;
+    }
+}
+
+let toastTimer = null;
+function toast(msg, tipo = '') {
+    let el = document.getElementById('toastGlobal');
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'toastGlobal';
+        el.className = 'toast ' + tipo;
+        document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.className = 'toast visivel ' + tipo;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = 'toast ' + tipo; }, 4200);
+}
+
+const real = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function dataBr(iso, comHora) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    return d.toLocaleDateString('pt-BR', comHora ? { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' } : undefined);
+}
+
+function youtubeId(url) {
+    if (!url) return null;
+    const m = String(url).match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    return m ? m[1] : null;
+}
+
+function inicializarRevelacao() {
+    const obs = new IntersectionObserver(entradas => {
+        entradas.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visivel'); obs.unobserve(e.target); } });
+    }, { threshold: .12 });
+    document.querySelectorAll('.revelar').forEach(el => obs.observe(el));
+}
+
+function alternarMenu() {
+    const nav = document.querySelector('.nav-principal');
+    if (nav) nav.classList.toggle('aberto');
+}
+
+/* ============================================================
+   CHECKOUT PIX — modal reutilizável (confirmação REAL)
+   iniciarCheckoutPix({
+     titulo, subtitulo, valor, pagamento: {txid, modo, copiaECola, qrCode},
+     aoPagar: fn ao confirmar pagamento (status pago)
+   })
+   • modo "mp" (Mercado Pago): consultamos a API oficial —
+     a tela confirma sozinha SOMENTE quando o banco aprovar
+     o pagamento de verdade.
+   • modo "chave" (PIX direto): o pagamento cai na conta do
+     recebedor; o cliente cola o código E2E do comprovante e
+     o recebedor valida. Nada de confirmação simulada.
+   ============================================================ */
+function iniciarCheckoutPix(cfg) {
+    let fundo = document.getElementById('modalPix');
+    if (fundo) fundo.remove();
+    fundo = document.createElement('div');
+    fundo.id = 'modalPix';
+    fundo.className = 'modal-fundo aberto';
+    document.body.appendChild(fundo);
+    let timer = null;
+
+    function desenhar(estado, extra) {
+        const p = cfg.pagamento;
+        const ehMp = p && (p.modo === 'mp' || p.automatico === true);
+        const topo = `
+            <div class="modal-topo">
+                <h3>${esc(cfg.titulo || 'Pagamento PIX')}</h3>
+                <button class="fechar-modal" onclick="document.getElementById('modalPix').remove();clearInterval(window.__pixTimer)">✕</button>
+            </div>
+            <p class="suave" style="font-size:.9rem;margin-bottom:.8rem">${esc(cfg.subtitulo || '')}</p>
+            <div style="text-align:center;margin-bottom:.4rem">
+                <span style="font-size:2.1rem;font-weight:800" class="ouro-txt">${real(cfg.valor)}</span>
+            </div>`;
+
+        if (estado === 'aguardando') {
+            fundo.innerHTML = `<div class="modal">
+                ${topo}
+                <div class="pix-caixa">
+                    <img class="pix-qr" src="${p.qrCode || ''}" alt="QR Code PIX" onerror="this.style.display='none'">
+                    <button class="btn btn-bloco" onclick="copiarTextoPix('${p.copiaECola.replace(/'/g, "\\'")}')">
+                        📋 Copiar código PIX
+                    </button>
+                </div>
+                ${ehMp
+                    ? `<p class="suave" style="text-align:center;font-size:.85rem;margin-top:.9rem">⏳ <span class="pulsando">Aguardando pagamento… o Mercado Pago confirma sozinho quando o banco aprovar.</span></p>`
+                    : `<p class="suave" style="text-align:center;font-size:.85rem;margin-top:.9rem">⏳ <span class="pulsando">Pague pelo app do banco e cole abaixo o código do comprovante (E2E).</span></p>
+                       <div class="campo" style="margin-top:.7rem">
+                           <input id="e2eInput" placeholder="Ex: E123456789012345678901234567890" style="text-transform:uppercase">
+                           <div class="dica">Comprovante PIX → "código E2E" / "identificador da transação".</div>
+                       </div>
+                       <button class="btn btn-bloco" onclick="enviarE2e('${p.txid}')">Enviar comprovante</button>`}
+            </div>`;
+            if (p.qrCode) {
+                const img = fundo.querySelector('.pix-qr');
+                if (!img.src || img.src === location.href) img.src = p.qrCode;
+            }
+        } else if (estado === 'verificando') {
+            fundo.innerHTML = `<div class="modal">
+                ${topo}
+                <div class="pix-caixa">
+                    <div style="font-size:2.6rem;margin-bottom:.5rem">🔍</div>
+                    <h3>Verificando pagamento…</h3>
+                    <p class="suave" style="font-size:.9rem;margin-top:.4rem">${esc(extra || 'Validando seu pagamento…')}</p>
+                </div>
+                <p class="suave" style="text-align:center;font-size:.85rem;margin-top:.9rem">⏳ <span class="pulsando">Verificando…</span></p>
+            </div>`;
+        } else if (estado === 'pago') {
+            clearInterval(window.__pixTimer);
+            fundo.innerHTML = `<div class="modal" style="text-align:center">
+                <div style="width:84px;height:84px;border-radius:50%;background:rgba(46,204,113,.15);display:grid;place-items:center;margin:0 auto 1rem;font-size:2.4rem">✅</div>
+                <h3>Pagamento confirmado!</h3>
+                <p class="suave" style="margin:.6rem 0 1.4rem">${esc(cfg.msgPago || 'Seu pagamento foi validado com sucesso.')}</p>
+                ${cfg.htmlSucesso || ''}
+                <button class="btn btn-bloco" onclick="document.getElementById('modalPix').remove();${cfg.acaoFechar || ''}">${esc(cfg.textoFechar || 'Concluir')}</button>
+            </div>`;
+            if (cfg.aoPagar) cfg.aoPagar();
+        }
+    }
+
+    window.copiarTextoPix = function (codigo) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(codigo)
+                .then(() => toast('Código PIX copiado!', 'sucesso'))
+                .catch(() => toast('Não deu para copiar — selecione e copie manualmente.', 'erro'));
+        } else {
+            toast('Não deu para copiar — selecione e copie manualmente.', 'erro');
+        }
+    };
+
+    window.enviarE2e = async (txid) => {
+        const input = document.getElementById('e2eInput');
+        const v = (input.value || '').trim();
+        if (!v) { toast('Cole o código E2E do comprovante.', 'erro'); return; }
+        try {
+            const r = await api('/api/pix/e2e', { method: 'POST', body: JSON.stringify({ txid, e2e: v }) });
+            if (r.status === 'pago') { desenhar('pago'); return; }
+            desenhar('verificando', r.mensagem);
+        } catch (e) { toast(e.message, 'erro'); }
+    };
+
+    desenhar('aguardando');
+
+    // polling: consulta o status até virar "pago"
+    clearInterval(window.__pixTimer);
+    window.__pixTimer = setInterval(async () => {
+        try {
+            const r = await api('/api/pix/status/' + cfg.pagamento.txid);
+            if (r.status === 'pago') desenhar('pago');
+            else if (r.status === 'cancelado') { clearInterval(window.__pixTimer); toast('Pagamento cancelado.', 'erro'); }
+            else if (r.status === 'verificando') {
+                const atual = fundo.querySelector('#e2eInput');
+                if (!atual) desenhar('verificando', 'Comprovante em análise pelo recebedor…');
+            }
+        } catch (e) { /* silencioso */ }
+    }, 4000);
+}
+
+</script>
+    <script>
+        let aluno = null;          // {email, codigo, nome}
+        let inscricoes = [];
+        let cursoAberto = null;    // dados completos do curso em exibição
+        let aulaAtual = null;
+        let chatTimer = null, chatUltimoId = 0;
+
+        /* ---------- sessão ---------- */
+        function sessaoSalva() {
+            try { return JSON.parse(localStorage.getItem('eb_aluno')); } catch (e) { return null; }
+        }
+        function sairAluno() { localStorage.removeItem('eb_aluno'); location.reload(); }
+
+        /* ---------- login ---------- */
+        async function entrar() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const codigo = document.getElementById('loginCodigo').value.trim().toUpperCase();
+            if (!email || !codigo) { toast('Informe e-mail e código.', 'erro'); return; }
+            try {
+                const r = await api('/api/aluno/login', { method: 'POST', body: JSON.stringify({ email, codigo }) });
+                aluno = { email, codigo, nome: r.aluno };
+                localStorage.setItem('eb_aluno', JSON.stringify(aluno));
+                inscricoes = r.inscricoes;
+                mostrarTela('cursos');
+                desenharMeusCursos();
+            } catch (e) { toast(e.message, 'erro'); }
+        }
+
+        function mostrarTela(t) {
+            document.getElementById('telaLogin').style.display = t === 'login' ? '' : 'none';
+            document.getElementById('telaCursos').style.display = t === 'cursos' ? '' : 'none';
+            document.getElementById('telaPlayer').style.display = t === 'player' ? '' : 'none';
+        }
+
+        /* ---------- lista de cursos ---------- */
+        function desenharMeusCursos() {
+            document.getElementById('nomeAluno').textContent = aluno.nome.split(' ')[0];
+            const grid = document.getElementById('gridMeusCursos');
+            grid.innerHTML = inscricoes.map(i => {
+                const pct = i.total_aulas > 0 ? Math.round((i.aulas_vistas / i.total_aulas) * 100) : 0;
+                const liveInfo = i.proxima_aula_ao_vivo ? `<span class="badge badge-vermelho">🔴 Próxima ao vivo: ${dataBr(i.proxima_aula_ao_vivo, true)}</span>` : '';
+                return `
+                <div class="card card-hover meus-curso-card">
+                    <div class="curso-thumb">${i.capa_url ? `<img src="${esc(i.capa_url)}">` : '🎓'}</div>
+                    <div style="display:flex;justify-content:space-between;gap:.6rem;align-items:start">
+                        <div>
+                            <div style="font-weight:800;font-size:1.02rem;line-height:1.3">${esc(i.titulo)}</div>
+                            <div class="suave" style="font-size:.78rem;margin-top:.2rem">${i.criador_tipo === 'admin' ? '★ Curso oficial' : '🏪 ' + esc(i.loja_nome || 'Loja parceira')}</div>
+                        </div>
+                        ${liveInfo}
+                    </div>
+                    <div class="barra-progresso"><div style="width:${pct}%"></div></div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.7rem">
+                        <span class="suave" style="font-size:.8rem">${i.aulas_vistas}/${i.total_aulas} aulas · ${pct}%</span>
+                        <button class="btn btn-sm" onclick="abrirCurso(${i.id})">${pct > 0 ? 'Continuar →' : 'Começar →'}</button>
+                    </div>
+                </div>`;
+            }).join('') || `<div class="vazio" style="grid-column:1/-1"><div class="icone">📚</div>Você ainda não tem cursos ativos.<br><a href="/cursos" class="btn" style="margin-top:1rem">Explorar cursos</a></div>`;
+        }
+
+        /* ---------- player ---------- */
+        async function abrirCurso(inscricaoId) {
+            try {
+                cursoAberto = await api(`/api/aluno/inscricao/${inscricaoId}?email=${encodeURIComponent(aluno.email)}&codigo=${encodeURIComponent(aluno.codigo)}`);
+                cursoAberto.inscricao_id = inscricaoId;
+                mostrarTela('player');
+                desenharLateral();
+                const proxima = cursoAberto.aulas.find(a => !cursoAberto.vistas.includes(a.id));
+                abrirAula((proxima || cursoAberto.aulas[0] || {}).id);
+            } catch (e) { toast(e.message, 'erro'); }
+        }
+
+        function voltarLista() {
+            clearInterval(chatTimer);
+            mostrarTela('cursos');
+            // atualiza progresso da lista
+            api('/api/aluno/login', { method: 'POST', body: JSON.stringify({ email: aluno.email, codigo: aluno.codigo }) })
+                .then(r => { inscricoes = r.inscricoes; desenharMeusCursos(); }).catch(() => {});
+        }
+
+        function desenharLateral() {
+            const c = cursoAberto;
+            const grupos = [];
+            c.modulos.forEach(m => grupos.push({ titulo: m.titulo, aulas: c.aulas.filter(a => a.modulo_id === m.id) }));
+            const semModulo = c.aulas.filter(a => !a.modulo_id);
+            if (semModulo.length) grupos.push({ titulo: 'Aulas avulsas', aulas: semModulo });
+
+            document.getElementById('lateralAulas').innerHTML = `
+                <div style="padding:1rem 1rem .6rem;border-bottom:1px solid var(--borda)">
+                    <div style="font-weight:800;font-size:.95rem;line-height:1.3">${esc(c.curso.titulo)}</div>
+                    <div class="suave" style="font-size:.76rem;margin-top:.25rem">${c.vistas.length}/${c.aulas.length} aulas concluídas</div>
+                    <div class="barra-progresso"><div style="width:${c.aulas.length ? Math.round(c.vistas.length / c.aulas.length * 100) : 0}%"></div></div>
+                </div>
+                ${grupos.map(g => `
+                    <div class="modulo-titulo-lateral">${esc(g.titulo)}</div>
+                    ${g.aulas.map(a => `
+                        <button class="aula-btn ${aulaAtual && aulaAtual.id === a.id ? 'ativa' : ''}" onclick="abrirAula(${a.id})">
+                            <span class="ic ${a.tipo} ${c.vistas.includes(a.id) ? 'feito' : ''}">${a.tipo === 'live' ? '🔴' : a.tipo === 'texto' ? '📄' : c.vistas.includes(a.id) ? '✓' : '▶'}</span>
+                            <span style="flex:1;min-width:0">
+                                <span style="display:block;line-height:1.3">${esc(a.titulo)}</span>
+                                ${a.tipo === 'live' && a.ao_vivo_status === 'ao_vivo' ? '<span class="badge badge-vermelho pulsando" style="font-size:.6rem;margin-top:.2rem">● AO VIVO</span>' : a.tipo === 'live' && a.ao_vivo_em ? `<span class="suave" style="font-size:.68rem">🗓 ${dataBr(a.ao_vivo_em, true)}</span>` : ''}
+                            </span>
+                            <span class="suave" style="font-size:.7rem">${a.duracao_min || ''}′</span>
+                        </button>`).join('')}
+                `).join('')}`;
+        }
+
+        async function abrirAula(aulaId) {
+            const a = cursoAberto.aulas.find(x => x.id === aulaId);
+            if (!a) return;
+            aulaAtual = a;
+            clearInterval(chatTimer);
+            const principal = document.getElementById('playerPrincipal');
+            const ytId = youtubeId(a.url);
+            const embed = ytId
+                ? `<iframe src="https://www.youtube.com/embed/${esc(ytId)}?rel=0" title="${esc(a.titulo)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+                : a.url ? `<div class="vazio" style="padding:2.5rem 1rem"><div class="icone">🔗</div><p>Esta aula abre em um link externo.</p><a class="btn" style="margin-top:1rem" href="${esc(a.url)}" target="_blank" rel="noopener">Abrir aula ↗</a></div>` : '';
+
+            if (a.tipo === 'video') {
+                principal.innerHTML = `<div class="video-moldura">${embed || '<div class="vazio" style="align-self:center">Vídeo indisponível</div>'}</div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:1rem;flex-wrap:wrap">
+                        <h2 style="font-size:1.25rem">${esc(a.titulo)}</h2>
+                        ${marcarBotao(a)}
+                    </div>`;
+                document.getElementById('chatContainer').innerHTML = '';
+            } else if (a.tipo === 'live') {
+                const aoVivo = a.ao_vivo_status === 'ao_vivo';
+                const encerrada = a.ao_vivo_status === 'encerrada';
+                const agendada = !aoVivo && !encerrada;
+                principal.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem;flex-wrap:wrap">
+                        <h2 style="font-size:1.25rem">🔴 ${esc(a.titulo)}</h2>
+                        ${aoVivo ? '<span class="badge-live-grande"><span class="pulsando">●</span> TRANSMITINDO AGORA</span>'
+                          : encerrada ? '<span class="badge badge-cinza">✓ Transmissão encerrada</span>'
+                          : `<span class="badge badge-ouro">🗓 ${a.ao_vivo_em ? dataBr(a.ao_vivo_em, true) : 'data a definir'}</span>`}
+                    </div>
+                    <div class="video-moldura">${aoVivo || encerrada ? embed : `<div class="vazio" style="align-self:center;padding:3rem 1.4rem">
+                        <div class="icone">⏰</div>
+                        <p style="font-weight:700">Aula ao vivo agendada</p>
+                        <p style="font-size:.9rem;margin-top:.4rem">${a.ao_vivo_em ? 'Para ' + dataBr(a.ao_vivo_em, true) : 'Aguardando a data ser definida'}</p>
+                        ${embed ? '<p class="suave" style="font-size:.8rem;margin-top:.8rem">O vídeo aparece aqui quando a transmissão começar.</p>' : ''}
+                    </div>`}</div>
+                    ${marcarBotao(a) ? `<div style="margin-top:1rem">${marcarBotao(a)}</div>` : ''}`;
+                iniciarChat(a);
+            } else {
+                principal.innerHTML = `
+                    <h2 style="font-size:1.25rem;margin-bottom:1rem">📄 ${esc(a.titulo)}</h2>
+                    <div class="texto-aula">${esc(a.texto || 'Conteúdo em produção.')}</div>
+                    <div style="margin-top:1rem">${marcarBotao(a)}</div>`;
+                document.getElementById('chatContainer').innerHTML = '';
+            }
+            desenharLateral();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function marcarBotao(a) {
+            const vista = cursoAberto.vistas.includes(a.id);
+            return `<button class="btn ${vista ? 'btn-verde' : ''}" onclick="marcarVista(${a.id})">${vista ? '✓ Aula concluída' : 'Marcar como concluída'}</button>`;
+        }
+
+        async function marcarVista(aulaId) {
+            try {
+                await api('/api/aluno/aula-vista', {
+                    method: 'POST',
+                    body: JSON.stringify({ inscricao_id: cursoAberto.inscricao_id, aula_id: aulaId, email: aluno.email, codigo: aluno.codigo })
+                });
+                if (!cursoAberto.vistas.includes(aulaId)) cursoAberto.vistas.push(aulaId);
+                toast('✓ Progresso salvo!', 'sucesso');
+                desenharLateral();
+                abrirAula(aulaId);
+            } catch (e) { toast(e.message, 'erro'); }
+        }
+
+        /* ---------- chat ao vivo ---------- */
+        function iniciarChat(aula) {
+            chatUltimoId = 0;
+            document.getElementById('chatContainer').innerHTML = `
+                <div class="chat-box">
+                    <div style="padding:.7rem 1rem;border-bottom:1px solid var(--borda);font-weight:700;font-size:.88rem">💬 Chat da aula ao vivo</div>
+                    <div class="chat-msgs" id="chatMsgs"><div class="suave" style="text-align:center;font-size:.82rem;padding:1rem">Conectando ao chat…</div></div>
+                    <div class="chat-envio">
+                        <input id="chatInput" placeholder="Mande sua mensagem…" maxlength="400" onkeydown="if(event.key==='Enter')enviarChat(${aula.id})">
+                        <button class="btn btn-sm" onclick="enviarChat(${aula.id})">➤</button>
+                    </div>
+                </div>`;
+            carregarChat(aula.id);
+            clearInterval(chatTimer);
+            chatTimer = setInterval(() => carregarChat(aula.id), 3000);
+        }
+
+        async function carregarChat(aulaId) {
+            try {
+                const resp = await api(`/api/cursos/aula/${aulaId}/chat?after=${chatUltimoId}`);
+                const msgs = resp.mensagens !== undefined ? resp.mensagens : resp;
+                // sala ao vivo: se a aula entrou no ar (ou encerrou), atualiza o player
+                if (resp.aula && aulaAtual && aulaAtual.tipo === 'live' && resp.aula.ao_vivo_status !== aulaAtual.ao_vivo_status) {
+                    aulaAtual.ao_vivo_status = resp.aula.ao_vivo_status;
+                    if (aulaAtual.ao_vivo_status === 'ao_vivo') toast('🔴 A aula ao vivo começou!', 'sucesso');
+                    abrirAula(aulaAtual.id);
+                    return;
+                }
+                const box = document.getElementById('chatMsgs');
+                if (!box) return;
+                if (msgs.length) {
+                    if (chatUltimoId === 0) box.innerHTML = '';
+                    msgs.forEach(m => {
+                        const div = document.createElement('div');
+                        div.className = 'chat-msg';
+                        div.innerHTML = `<b>${esc(m.nome)}</b><span class="hora">${new Date(m.criado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span><br>${esc(m.mensagem)}`;
+                        box.appendChild(div);
+                        chatUltimoId = Math.max(chatUltimoId, m.id);
+                    });
+                    box.scrollTop = box.scrollHeight;
+                } else if (chatUltimoId === 0) {
+                    box.innerHTML = '<div class="suave" style="text-align:center;font-size:.82rem;padding:1rem">Seja o primeiro a comentar! 👋</div>';
+                    chatUltimoId = 0;
+                }
+            } catch (e) {}
+        }
+
+        async function enviarChat(aulaId) {
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+            input.value = '';
+            try {
+                await api(`/api/cursos/aula/${aulaId}/chat`, {
+                    method: 'POST',
+                    body: JSON.stringify({ nome: aluno.nome, mensagem: msg, email: aluno.email, codigo: aluno.codigo })
+                });
+                carregarChat(aulaId);
+            } catch (e) { toast(e.message, 'erro'); }
+        }
+
+        /* ---------- init ---------- */
+        document.getElementById('anoAtual').textContent = new Date().getFullYear();
+        const s = sessaoSalva();
+        if (s && s.email && s.codigo) {
+            api('/api/aluno/login', { method: 'POST', body: JSON.stringify({ email: s.email, codigo: s.codigo }) })
+                .then(r => {
+                    aluno = { ...s, nome: r.aluno };
+                    inscricoes = r.inscricoes;
+                    mostrarTela('cursos'); desenharMeusCursos();
+                })
+                .catch(() => { localStorage.removeItem('eb_aluno'); mostrarTela('login'); });
+        } else {
+            mostrarTela('login');
+        }
+    </script>
+
+    <nav class="nav-baixo" aria-label="Navegação principal">
+        <div class="nav-baixo-inner">
+            <a class="nav-item" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Início</span></a>
+            <a class="nav-item" href="/cliente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Cortes</span></a>
+            <div style="display:flex;flex-direction:column;align-items:center">
+                <a class="nav-fab" href="/cliente#agendar" aria-label="Agendar corte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></svg></a>
+                <div class="nav-fab-rotulo">Agendar</div>
+            </div>
+            <a class="nav-item" href="/cliente#pacotes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6l2 5-2.5 1.5a12 12 0 0 0 6 6L14 14l5 2v6a1 1 0 0 1-1 1A17 17 0 0 1 1 5a1 1 0 0 1 1-1z"/></svg><span>Pacotes</span></a>
+            <a class="nav-item" href="/mercado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>Produtos</span></a>
+            <a class="nav-item ativo" href="/cursos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M22 10v6"/></svg><span>Cursos</span></a>
+        </div>
+    </nav>
+<script>
+(function () {
+    try {
+        var c = JSON.parse(localStorage.getItem('clienteEmporio'));
+        if (c && c.nome) {
+            var el = document.getElementById('rotuloEntrar');
+            if (el) el.textContent = 'Olá, ' + String(c.nome).trim().split(/\s+/)[0];
+        }
+    } catch (e) {}
+})();
+</script>
+
+</body>
+</html>
